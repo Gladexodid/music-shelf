@@ -1,999 +1,677 @@
-```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>나의 음악 책장</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter, Noto Sans KR & Gowun Batang -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans KR"', 'sans-serif'],
-            serif: ['"Gowun Batang"', 'serif'],
-          },
-          colors: {
-            cream: {
-              50: '#fdfbf7',
-              100: '#f7f1e5',
-              200: '#ede0c9',
-            },
-            spotify: {
-              DEFAULT: '#1DB954',
-              dark: '#169c46',
-              light: '#1ed760'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --wood-dark: #2c1810;
+      --wood-mid: #4a2c18;
+      --wood-light: #6b4226;
+      --wood-plank: #5c3720;
+      --wood-highlight: #855635;
+      --bg-room: #17120e;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
     body {
-      background-color: #f3ece1;
-      background-image: radial-gradient(#dfd3c3 1px, transparent 1px);
-      background-size: 24px 24px;
+      margin: 0;
+      font-family: 'Noto Sans KR', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #2a2019 0%, #140f0c 75%);
+      color: #f5efe6;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* 책장 뒷판 우드 그레인 효과 */
-    .bookshelf-back {
-      background: linear-gradient(180deg, #58351e 0%, #462815 100%);
-      box-shadow: inset 0 12px 24px rgba(0, 0, 0, 0.55), inset 0 -8px 16px rgba(0, 0, 0, 0.45);
+    .font-serif-title {
+      font-family: 'Playfair Display', 'Noto Sans KR', serif;
     }
 
-    /* 선반 나무 판자 입체감 */
+    /* 나무 책장 프레임 및 질감 */
+    .bookshelf-cabinet {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 2px,
+          rgba(0, 0, 0, 0.04) 2px,
+          rgba(0, 0, 0, 0.04) 6px
+        ),
+        linear-gradient(180deg, #2b180e 0%, #21120a 100%);
+      border: 14px solid #3d2314;
+      border-radius: 14px;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.85),
+        inset 0 0 55px rgba(0, 0, 0, 0.85),
+        0 0 0 2px #1a0e08;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bookshelf-cabinet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 14px 0 24px rgba(0, 0, 0, 0.65), inset -14px 0 24px rgba(0, 0, 0, 0.65);
+      z-index: 5;
+    }
+
+    /* 각 선반 단 */
+    .shelf-row {
+      position: relative;
+      padding: 26px 26px 0 26px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.08) 45%, rgba(0, 0, 0, 0.28) 100%);
+    }
+
+    /* 선반 나무 판자 */
     .shelf-plank {
-      background: linear-gradient(180deg, #b88152 0%, #966338 45%, #754924 100%);
+      height: 20px;
+      margin: 0 -26px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 3px,
+          rgba(0, 0, 0, 0.06) 3px,
+          rgba(0, 0, 0, 0.06) 9px
+        ),
+        linear-gradient(180deg, #7c4d2d 0%, #57331b 32%, #3a200f 100%);
+      border-top: 2px solid #9c6640;
       box-shadow:
-        0 10px 18px -3px rgba(25, 12, 4, 0.65),
-        0 4px 6px -2px rgba(25, 12, 4, 0.4),
-        inset 0 1px 1px rgba(255, 232, 204, 0.35);
+        0 10px 18px rgba(0, 0, 0, 0.75),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.6);
+      position: relative;
+      z-index: 4;
     }
 
-    /* 채워진 앨범 커버 물리적 입체감 */
-    .album-sleeve {
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    /* 1:1 앨범 커버 카드 */
+    .album-slot {
+      aspect-ratio: 1 / 1;
+      position: relative;
+      border-radius: 4px;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+      cursor: pointer;
+    }
+
+    /* 채워진 앨범 */
+    .album-filled {
+      background: #181310;
       box-shadow:
-        -4px 6px 12px rgba(0, 0, 0, 0.55),
-        0 2px 4px rgba(0, 0, 0, 0.4),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+        -3px 4px 10px rgba(0, 0, 0, 0.75),
+        0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
-    .album-sleeve:hover {
-      transform: translateY(-9px) scale(1.03) rotate(-1deg);
+    .album-filled:hover {
+      transform: translateY(-8px) scale(1.03);
       box-shadow:
-        -8px 18px 24px rgba(0, 0, 0, 0.65),
-        0 6px 10px rgba(0, 0, 0, 0.45),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.28);
-      z-index: 20;
+        -6px 16px 24px rgba(0, 0, 0, 0.85),
+        0 0 0 1.5px rgba(245, 200, 130, 0.45);
+      z-index: 10;
     }
 
-    /* 빈 슬롯(Empty Slot) 나무 액자 프레임 */
-    .empty-slot-frame {
-      background: rgba(34, 18, 8, 0.36);
-      border: 1.5px dashed rgba(245, 214, 179, 0.34);
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
-      transition: all 0.24s ease;
+    /* 앨범 옆면 LP 케이스 입체감 */
+    .album-filled::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.35) 100%);
+      pointer-events: none;
     }
 
-    .empty-slot-frame:hover {
-      background: rgba(65, 36, 16, 0.62);
-      border-color: rgba(251, 191, 36, 0.85);
+    /* 빈 슬롯 */
+    .album-empty {
+      background: rgba(18, 10, 6, 0.45);
+      border: 1.5px dashed rgba(214, 173, 128, 0.28);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .album-empty:hover {
+      background: rgba(92, 55, 32, 0.38);
+      border-color: rgba(245, 196, 128, 0.75);
       transform: translateY(-4px);
     }
 
-    /* 다중 페이지 슬라이드 트랙 */
-    .shelf-slider-track {
-      display: flex;
-      transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-      touch-action: pan-y;
-    }
-
-    .shelf-slider-track.is-dragging {
-      transition: none;
-    }
-
-    /* 바이닐 레코드판 회전 애니메이션 */
-    @keyframes spinSlow {
+    /* 바이닐 회전 애니메이션 */
+    @keyframes spinVinyl {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
-    .vinyl-spin {
-      animation: spinSlow 14s linear infinite;
+
+    .vinyl-disc {
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #141414 0px,
+          #141414 2px,
+          #222222 3px,
+          #111111 4px
+        );
+      animation: spinVinyl 9s linear infinite;
     }
 
-    /* 커스텀 스크롤바 */
+    /* 페이지 전환 슬라이드 */
+    .page-transition {
+      transition: transform 0.36s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.25s ease;
+    }
+
+    /* 스크롤바 커스텀 */
     ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #f3ece1;
+      background: rgba(0, 0, 0, 0.2);
     }
     ::-webkit-scrollbar-thumb {
-      background: #c5a888;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #966338;
+      background: #6b4226;
+      border-radius: 3px;
     }
   </style>
 </head>
-<body class="text-stone-800 antialiased min-h-screen flex flex-col selection:bg-amber-800 selection:text-white">
+<body class="pb-14">
 
-  <!-- 전체 화면 드래그 앤 드롭 오버레이 -->
-  <div id="globalDropOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/75 backdrop-blur-sm pointer-events-none p-6">
-    <div class="border-2 border-dashed border-amber-300 rounded-3xl p-10 text-center bg-stone-900/90 text-amber-100 max-w-md shadow-2xl space-y-3">
-      <i data-lucide="images" class="w-12 h-12 mx-auto text-amber-400"></i>
-      <h2 class="font-serif text-xl font-bold">앨범 사진을 여기에 놓으세요</h2>
-      <p class="text-xs text-amber-200/80 leading-relaxed">
-        여러 장의 정사각형 커버 이미지를 놓으면 책장의 빈 칸부터 순서대로 자동 배치됩니다.
-      </p>
+  <!-- 상단 헤더 -->
+  <header class="max-w-6xl mx-auto px-4 pt-7 pb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-amber-900/50 border border-amber-500/30 flex items-center justify-center text-amber-300 shadow-inner">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-serif-title text-2xl sm:text-3xl font-bold tracking-tight text-amber-50">나의 음악 책장</h1>
+      </div>
     </div>
-  </div>
 
-  <!-- 상단 헤더 (장르 버튼, "채워진 칸 0/45", 부제 문구 모두 제거된 깔끔한 헤더) -->
-  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-amber-900/15 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <!-- 브랜드 타이틀 -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-800 to-stone-900 text-amber-100 flex items-center justify-center shadow-md shrink-0">
-          <i data-lucide="disc-3" class="w-5 h-5"></i>
-        </div>
-        <h1 class="font-serif text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">
-          나의 음악 책장
-        </h1>
-      </div>
+    <!-- 우측 액션 바 -->
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- 정렬 토글 -->
+      <button id="sortToggleBtn" onclick="toggleSortMode()" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-stone-800/80 hover:bg-stone-700/80 border border-amber-500/20 text-amber-100/90 transition flex items-center gap-1.5">
+        <span id="sortIcon">📚</span>
+        <span id="sortLabel">책장 순서대로</span>
+      </button>
 
-      <!-- 검색, 다중 업로드, 백업/복원, Spotify 연동 액션 -->
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- 검색 인풋 -->
-        <div class="relative flex-1 sm:flex-initial min-w-[160px] sm:w-48">
-          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="앨범, 아티스트 검색..."
-            class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-700/40 focus:border-amber-700 transition"
-          />
-        </div>
+      <!-- 여러 장 한꺼번에 올리기 -->
+      <button onclick="document.getElementById('bulkFileInput').click()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-amber-700/90 hover:bg-amber-600 text-white shadow-md transition flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>여러 장 한꺼번에 올리기</span>
+      </button>
+      <input type="file" id="bulkFileInput" accept="image/*" multiple class="hidden" onchange="handleBulkUpload(event)" />
 
-        <!-- 여러 장 한꺼번에 올리기 버튼 -->
-        <button
-          id="bulkUploadTriggerBtn"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 active:scale-[0.98] text-white text-sm font-medium shadow-md shadow-amber-950/20 transition cursor-pointer"
-          title="여러 장의 앨범 커버를 선택해 빈 칸부터 순서대로 채웁니다"
-        >
-          <i data-lucide="images" class="w-4 h-4"></i>
-          <span>여러 장 한꺼번에 올리기</span>
-        </button>
-        <input
-          type="file"
-          id="bulkFileInput"
-          accept="image/*"
-          multiple
-          class="hidden"
-        />
+      <!-- Spotify 원클릭 연동 버튼 -->
+      <button id="spotifyBtn" onclick="handleSpotifyButtonClick()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#1DB954] hover:bg-[#1ed760] text-black shadow-md transition flex items-center gap-1.5">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+          <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.72 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+        </svg>
+        <span id="spotifyBtnText">Spotify 로그인</span>
+      </button>
 
-        <!-- JSON 백업 내보내기 / 불러오기 -->
-        <div class="inline-flex items-center rounded-xl bg-white border border-stone-200 overflow-hidden shadow-2xs">
-          <button
-            id="exportBackupBtn"
-            class="px-2.5 py-2 text-xs font-medium text-stone-700 hover:bg-amber-50 hover:text-amber-900 transition flex items-center gap-1 cursor-pointer border-r border-stone-200"
-            title="책장 데이터를 JSON 파일로 백업합니다"
-          >
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">백업</span>
-          </button>
-          <button
-            id="importBackupBtn"
-            class="px-2.5 py-2 text-xs font-medium text-stone-700 hover:bg-amber-50 hover:text-amber-900 transition flex items-center gap-1 cursor-pointer"
-            title="백업된 JSON 파일을 불러옵니다"
-          >
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">복원</span>
-          </button>
-          <input type="file" id="importBackupInput" accept="application/json" class="hidden" />
-        </div>
-
-        <!-- Spotify 연동 버튼 -->
-        <button
-          id="openSpotifyModalBtn"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1DB954] hover:bg-[#169c46] active:scale-[0.98] text-white text-sm font-semibold shadow-md shadow-emerald-950/15 transition cursor-pointer"
-        >
-          <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-          </svg>
-          <span id="spotifyBtnLabel">Spotify 연동</span>
-          <span id="spotifyConnectedDot" class="hidden w-2 h-2 rounded-full bg-white animate-pulse"></span>
-        </button>
-      </div>
+      <!-- 슬롯 15칸 추가 -->
+      <button onclick="addMoreSlots()" title="책장 페이지(15칸) 추가" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-stone-800/80 hover:bg-stone-700/80 border border-amber-500/20 text-amber-200/80 transition">
+        + 칸 추가
+      </button>
     </div>
   </header>
 
-  <!-- 메인 책장 전시 영역 -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
-    <!-- 상단 페이지 제어 & Spotify 순위 컨트롤 바 (채워진 칸 0/45 제거됨) -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
-      <div class="flex flex-wrap items-center gap-2 text-sm text-stone-600">
-        <!-- Spotify 연동 시 활성화되는 정렬 및 Top 10 순위표 버튼 -->
-        <div id="spotifySortControls" class="hidden flex-wrap items-center gap-1.5">
-          <button
-            id="toggleSortOrderBtn"
-            class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-emerald-600/30 text-emerald-800 hover:bg-emerald-50 transition cursor-pointer shadow-2xs"
-          >
-            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-[#1DB954]"></i>
-            <span id="sortOrderLabel">책장 배치순</span>
-          </button>
-          <button
-            id="openLeaderboardBtn"
-            class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-stone-900 text-amber-300 hover:bg-stone-800 transition cursor-pointer shadow-2xs"
-          >
-            <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
-            <span>내 청취 순위 Top 10</span>
-          </button>
-        </div>
+  <!-- Spotify 연동 상태 배너 (연동 완료 시에만 표시) -->
+  <div id="spotifyStatusBar" class="hidden max-w-6xl mx-auto px-4 mb-4">
+    <div class="bg-[#1DB954]/15 border border-[#1DB954]/40 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-emerald-200">
+        <span class="w-2 h-2 rounded-full bg-[#1DB954] animate-pulse"></span>
+        <span id="spotifyProfileText" class="font-medium">Spotify 연동됨</span>
       </div>
-
-      <!-- 우측 페이지 표시기 & 선반 페이지 추가/초기화 -->
-      <div class="flex flex-wrap items-center gap-2 ml-auto">
-        <button
-          id="addShelfPageBtn"
-          class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-full bg-white hover:bg-amber-50 text-amber-900 border border-amber-900/20 transition cursor-pointer shadow-2xs"
-          title="선반 한 페이지를 추가로 늘립니다"
-        >
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          <span>선반 페이지 추가</span>
+      <div class="flex items-center gap-2">
+        <button onclick="syncSpotifyData()" class="px-2.5 py-1 rounded bg-[#1DB954]/25 hover:bg-[#1DB954]/40 text-emerald-100 text-xs font-medium transition">
+          청취 순위 새로고침
         </button>
-
-        <span id="pageIndicatorText" class="text-xs font-bold text-amber-950 bg-amber-200/70 px-3 py-1 rounded-full border border-amber-900/15">
-          1 / 3 페이지
-        </span>
-
-        <button
-          id="clearAllSlotsBtn"
-          class="text-xs text-stone-500 hover:text-red-700 underline underline-offset-4 transition cursor-pointer ml-1"
-          title="모든 슬롯을 비웁니다"
-        >
-          전체 비우기
+        <button onclick="openSpotifyImportModal()" class="px-2.5 py-1 rounded bg-amber-600/40 hover:bg-amber-600/60 text-amber-100 text-xs font-medium transition">
+          내 Spotify 앨범에서 가져오기
+        </button>
+        <button onclick="disconnectSpotify()" class="px-2.5 py-1 rounded bg-black/30 hover:bg-black/50 text-stone-300 text-xs transition">
+          연동 해제
         </button>
       </div>
     </div>
+  </div>
 
-    <!-- 실제 나무 책장 프레임 (좌우 페이지 스와이프 뷰포트 포함) -->
-    <div class="relative group/shelf">
-      <!-- 이전 페이지 화살표 버튼 -->
-      <button
-        id="prevPageBtn"
-        aria-label="이전 책장 페이지"
-        class="hidden sm:flex absolute -left-3 lg:-left-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-gradient-to-b from-amber-700 to-stone-900 text-amber-100 border-2 border-amber-300/40 shadow-xl items-center justify-center hover:scale-110 active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
-      >
-        <i data-lucide="chevron-left" class="w-6 h-6"></i>
-      </button>
-
-      <!-- 다음 페이지 화살표 버튼 -->
-      <button
-        id="nextPageBtn"
-        aria-label="다음 책장 페이지"
-        class="hidden sm:flex absolute -right-3 lg:-right-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-gradient-to-b from-amber-700 to-stone-900 text-amber-100 border-2 border-amber-300/40 shadow-xl items-center justify-center hover:scale-110 active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
-      >
-        <i data-lucide="chevron-right" class="w-6 h-6"></i>
-      </button>
-
-      <section
-        aria-label="다중 페이지 나무 책장 앨범 진열대"
-        class="rounded-3xl p-3 sm:p-5 bg-gradient-to-b from-[#7a4b26] via-[#663d1d] to-[#4e2d14] shadow-2xl border-4 border-[#3e220e] select-none"
-      >
-        <!-- 책장 내부 스와이프 뷰포트 -->
-        <div id="bookshelfViewport" class="bookshelf-back rounded-2xl overflow-hidden relative cursor-grab active:cursor-grabbing">
-          <div id="bookshelfSliderTrack" class="shelf-slider-track">
-            <!-- JavaScript로 각 페이지별 선반(Row)과 빈 슬롯 / 채워진 앨범 커버가 렌더링됩니다 -->
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- 하단 페이지 네비게이션 도트 및 이전/다음 버튼 -->
-    <div class="mt-5 flex items-center justify-center gap-3">
-      <button
-        id="mobilePrevBtn"
-        class="px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-amber-50 disabled:opacity-40 transition cursor-pointer flex items-center gap-1"
-      >
-        <i data-lucide="chevron-left" class="w-4 h-4"></i>
-        <span>이전</span>
-      </button>
-
-      <div id="pageDotsContainer" class="flex items-center gap-2 px-2">
-        <!-- 페이지 인디케이터 점 동적 생성 -->
+  <!-- 메인 책장 컨테이너 -->
+  <main class="max-w-6xl mx-auto px-4">
+    <div id="bookshelfDropZone" class="bookshelf-cabinet relative">
+      <!-- 드래그 앤 드롭 오버레이 -->
+      <div id="dropOverlay" class="hidden absolute inset-0 z-30 bg-amber-950/85 backdrop-blur-sm border-2 border-dashed border-amber-400 flex flex-col items-center justify-center text-center p-6">
+        <div class="text-4xl mb-2">💿</div>
+        <p class="text-lg font-bold text-amber-100">여기에 앨범 사진들을 놓으세요</p>
+        <p class="text-xs text-amber-300/80 mt-1">1:1 정사각형으로 자동 정렬되어 빈 칸에 순서대로 꽂힙니다</p>
       </div>
 
-      <button
-        id="mobileNextBtn"
-        class="px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-amber-50 disabled:opacity-40 transition cursor-pointer flex items-center gap-1"
-      >
-        <span>다음</span>
-        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      <!-- 책장 선반 그리드 영역 -->
+      <div id="shelfViewport" class="page-transition">
+        <!-- JS로 3단 선반 렌더링 -->
+      </div>
+    </div>
+
+    <!-- 하단 페이지네이션 컨트롤 -->
+    <div class="mt-5 flex items-center justify-between gap-4">
+      <button id="prevPageBtn" onclick="changePage(-1)" class="px-4 py-2 rounded-xl bg-stone-800/80 hover:bg-stone-700 disabled:opacity-30 disabled:pointer-events-none border border-amber-500/20 text-amber-100 text-sm font-medium flex items-center gap-1.5 transition">
+        <span>←</span>
+        <span>이전 페이지</span>
+      </button>
+
+      <div class="flex flex-col items-center gap-1.5">
+        <div id="pageDots" class="flex items-center gap-2"></div>
+        <span id="pageIndicatorText" class="text-xs text-amber-200/60">1 / 3 페이지 (좌우로 밀어서 넘기기)</span>
+      </div>
+
+      <button id="nextPageBtn" onclick="changePage(1)" class="px-4 py-2 rounded-xl bg-stone-800/80 hover:bg-stone-700 disabled:opacity-30 disabled:pointer-events-none border border-amber-500/20 text-amber-100 text-sm font-medium flex items-center gap-1.5 transition">
+        <span>다음 페이지</span>
+        <span>→</span>
       </button>
     </div>
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- 1. 빈 슬롯 채우기 & 앨범 정보 수정 모달 (스마트 자동완성 통합) -->
-  <!-- ===================================================================== -->
-  <div
-    id="formModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-  >
-    <div class="bg-cream-50 w-full max-w-2xl rounded-3xl shadow-2xl border border-amber-900/20 overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="px-6 py-4 bg-cream-100 border-b border-amber-900/10 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span id="formSlotBadge" class="px-2.5 py-0.5 rounded-full bg-amber-800 text-white text-xs font-bold">
-            슬롯 #1
-          </span>
-          <h2 id="formModalTitle" class="font-serif text-lg sm:text-xl font-bold text-stone-900">
-            앨범 사진 및 정보 넣기
-          </h2>
-        </div>
-        <button
-          id="closeFormModalBtn"
-          class="p-2 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-200/60 transition cursor-pointer"
-        >
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
+  <!-- 1. 앨범 상세 보기 모달 -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'detailModal')">
+    <div class="bg-[#231710] border border-amber-500/30 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
+      <button onclick="closeModal('detailModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-amber-200 flex items-center justify-center">✕</button>
 
-      <form id="albumForm" class="p-6 overflow-y-auto space-y-5">
-        <input type="hidden" id="slotIndexInput" />
-
-        <!-- 상단: 1:1 커버 이미지 업로드 + 스마트 자동 채우기 도구 -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-          <!-- 1:1 앨범 커버 이미지 업로드 & URL 입력 -->
-          <div class="sm:col-span-5 flex flex-col items-center gap-2">
-            <label class="text-xs font-semibold text-stone-600 self-start">
-              1:1 정사각형 앨범 커버
-            </label>
-            <div
-              id="coverDropzone"
-              class="relative w-44 h-44 sm:w-48 sm:h-48 aspect-square rounded-2xl border-2 border-dashed border-amber-800/45 bg-white overflow-hidden flex flex-col items-center justify-center text-center cursor-pointer hover:border-amber-800 transition group"
-            >
-              <img
-                id="coverPreviewImg"
-                src=""
-                alt="앨범 커버 미리보기"
-                class="hidden w-full h-full object-cover"
-              />
-              <div id="coverEmptyPlaceholder" class="p-4 flex flex-col items-center justify-center text-stone-500">
-                <i data-lucide="image-plus" class="w-8 h-8 text-amber-800/70 mb-1.5"></i>
-                <span class="text-xs font-semibold text-stone-700">클릭하여 사진 업로드</span>
-                <span class="text-[10px] text-stone-400 mt-1">파일명에서 제목 자동 인식</span>
-              </div>
-              <div id="coverHoverOverlay" class="hidden absolute inset-0 bg-stone-950/50 opacity-0 group-hover:opacity-100 transition flex-col items-center justify-center text-white p-3">
-                <i data-lucide="refresh-cw" class="w-5 h-5 mb-1"></i>
-                <span class="text-xs font-medium">다른 사진으로 변경</span>
-              </div>
-              <input
-                type="file"
-                id="coverFileInput"
-                accept="image/*"
-                class="hidden"
-              />
-            </div>
-
-            <!-- 이미지 URL 직접 붙여넣기 옵션 -->
-            <input
-              type="url"
-              id="coverUrlInput"
-              placeholder="또는 이미지 URL 붙여넣기..."
-              class="w-44 sm:w-48 px-2.5 py-1.5 text-[11px] bg-white border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-700/40"
-            />
-          </div>
-
-          <!-- 오른쪽: 제목/아티스트 입력 + 온라인 수록곡 자동 찾기 -->
-          <div class="sm:col-span-7 space-y-3">
-            <!-- 스마트 자동 완성 안내 패널 -->
-            <div class="p-3 rounded-2xl bg-amber-100/70 border border-amber-800/20 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                  <i data-lucide="wand-2" class="w-3.5 h-3.5 text-amber-800"></i>
-                  제목·수록곡 자동 채우기
-                </span>
-                <button
-                  type="button"
-                  id="openSpotifyPickerInFormBtn"
-                  class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#1DB954] text-white hover:bg-[#169c46] transition cursor-pointer items-center gap-1"
-                >
-                  <span>내 Spotify 라이브러리에서 가져오기</span>
-                </button>
-              </div>
-              <p class="text-[11px] text-stone-600 leading-relaxed">
-                앨범명이나 가수 일부만 적고 <strong>[정보·수록곡 자동 찾기]</strong>를 누르면 공식 앨범 정보와 전체 트랙리스트가 자동으로 채워집니다.
-              </p>
-              <div class="flex gap-1.5">
-                <input
-                  type="text"
-                  id="autoSearchQueryInput"
-                  placeholder="예: 아이유 라일락 / NewJeans Get Up"
-                  class="flex-1 px-3 py-1.5 text-xs bg-white border border-amber-900/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-700/40"
-                />
-                <button
-                  type="button"
-                  id="autoLookupBtn"
-                  class="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold shrink-0 transition flex items-center gap-1 cursor-pointer"
-                >
-                  <i data-lucide="search" class="w-3.5 h-3.5"></i>
-                  <span>정보·수록곡 자동 찾기</span>
-                </button>
-              </div>
-
-              <!-- 자동 검색 후보 결과 드롭다운 영역 -->
-              <div id="autoLookupResults" class="hidden max-h-44 overflow-y-auto space-y-1.5 pt-1">
-                <!-- JS로 검색 후보 렌더링 -->
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="sm:col-span-2">
-                <label for="titleInput" class="block text-xs font-semibold text-stone-700 mb-1">
-                  앨범명 <span class="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="titleInput"
-                  required
-                  placeholder="앨범 제목 입력"
-                  class="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-700/40 focus:border-amber-700"
-                />
-              </div>
-              <div>
-                <label for="yearInput" class="block text-xs font-semibold text-stone-700 mb-1">
-                  발매 연도
-                </label>
-                <input
-                  type="text"
-                  id="yearInput"
-                  placeholder="예: 2024"
-                  class="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-700/40 focus:border-amber-700"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label for="artistInput" class="block text-xs font-semibold text-stone-700 mb-1">
-                아티스트 <span class="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                id="artistInput"
-                required
-                placeholder="가수 / 연주자 이름"
-                class="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-700/40 focus:border-amber-700"
-              />
+      <div class="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+        <!-- 앨범 커버 + 회전 LP 연출 -->
+        <div class="relative w-48 h-48 sm:w-52 sm:h-52 shrink-0">
+          <div class="vinyl-disc absolute top-2 -right-7 w-44 h-44 sm:w-48 sm:h-48 rounded-full shadow-xl flex items-center justify-center border border-stone-700">
+            <div class="w-14 h-14 rounded-full bg-amber-600 border-4 border-stone-900 flex items-center justify-center">
+              <div class="w-3 h-3 rounded-full bg-black"></div>
             </div>
           </div>
+          <img id="detailCover" src="" alt="앨범 커버" class="relative z-10 w-full h-full object-cover rounded-md shadow-2xl border border-amber-200/20" />
         </div>
 
-        <!-- 수록곡 트랙 리스트 입력 -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="tracksInput" class="block text-xs font-semibold text-stone-700">
-              수록곡 트랙리스트 (한 줄에 한 곡씩)
-            </label>
-            <span id="tracksCountHint" class="text-[11px] text-stone-400">자동 찾기 시 전체 트랙이 채워집니다</span>
+        <!-- 앨범 메타정보 -->
+        <div class="flex-1 min-w-0 text-center sm:text-left sm:pl-4">
+          <div id="detailRankBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1DB954]/20 border border-[#1DB954]/50 text-[#1ed760] text-xs font-bold mb-2"></div>
+          <h2 id="detailTitle" class="text-xl sm:text-2xl font-bold text-amber-50 break-words"></h2>
+          <p id="detailArtist" class="text-sm sm:text-base text-amber-300/90 font-medium mt-1"></p>
+          <p id="detailYear" class="text-xs text-amber-200/50 mt-0.5"></p>
+
+          <div class="mt-4 flex flex-wrap justify-center sm:justify-start gap-2">
+            <button onclick="openEditFromDetail()" class="px-3 py-1.5 rounded-lg bg-amber-700/80 hover:bg-amber-600 text-white text-xs font-medium transition">
+              정보·사진 수정
+            </button>
+            <button onclick="clearCurrentSlot()" class="px-3 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900/80 border border-red-500/30 text-red-200 text-xs font-medium transition">
+              칸 비우기
+            </button>
           </div>
-          <textarea
-            id="tracksInput"
-            rows="4"
-            placeholder="1. 첫 번째 트랙&#10;2. 두 번째 트랙&#10;3. 세 번째 트랙"
-            class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-700/40 focus:border-amber-700"
-          ></textarea>
-        </div>
-
-        <!-- 앨범 설명 및 개인 감상평 -->
-        <div>
-          <label for="reviewInput" class="block text-xs font-semibold text-stone-700 mb-1">
-            앨범 메모 & 나의 감상평
-          </label>
-          <textarea
-            id="reviewInput"
-            rows="2"
-            placeholder="이 앨범에 얽힌 기억이나 감상평을 자유롭게 남겨보세요."
-            class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-700/40 focus:border-amber-700"
-          ></textarea>
-        </div>
-
-        <!-- 저장 / 취소 버튼 -->
-        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-stone-200">
-          <button
-            type="button"
-            id="cancelFormBtn"
-            class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-200/70 transition cursor-pointer"
-          >
-            취소
-          </button>
-          <button
-            type="submit"
-            class="px-5 py-2 rounded-xl text-sm font-semibold bg-amber-800 hover:bg-amber-900 text-white shadow-md transition cursor-pointer"
-          >
-            책장 칸에 꽂기
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- 2. 채워진 앨범 상세 보기 모달 (바이닐 LP 연출 + 설명/트랙 + 이동/비우기) -->
-  <!-- ===================================================================== -->
-  <div
-    id="detailModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm transition-opacity"
-    role="dialog"
-    aria-modal="true"
-  >
-    <div class="bg-cream-50 w-full max-w-3xl rounded-3xl shadow-2xl border border-amber-900/20 overflow-hidden max-h-[90vh] flex flex-col">
-      <!-- 모달 상단 바 -->
-      <div class="px-6 py-4 bg-cream-100/80 border-b border-amber-900/10 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-amber-900">
-          <span id="detailSlotBadge" class="px-2.5 py-1 rounded-full bg-amber-800 text-white font-bold">슬롯 #1</span>
-          <span id="detailYearBadge" class="px-2.5 py-1 rounded-full bg-stone-200/80 text-stone-700">연도</span>
-          <span id="detailSpotifyRankBadge" class="hidden px-2.5 py-1 rounded-full bg-[#1DB954]/15 text-emerald-900 font-bold border border-[#1DB954]/30">
-            Spotify 청취 #1위
-          </span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1">
-          <button
-            id="moveLeftBtn"
-            class="p-1.5 rounded-xl text-xs font-semibold text-stone-700 hover:text-amber-900 hover:bg-amber-900/10 transition cursor-pointer"
-            title="이전 칸과 위치 바꾸기"
-          >
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          </button>
-          <button
-            id="moveRightBtn"
-            class="p-1.5 rounded-xl text-xs font-semibold text-stone-700 hover:text-amber-900 hover:bg-amber-900/10 transition cursor-pointer"
-            title="다음 칸과 위치 바꾸기"
-          >
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-          <button
-            id="editFromDetailBtn"
-            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-700 hover:text-amber-900 hover:bg-amber-900/10 transition flex items-center gap-1 cursor-pointer"
-            title="앨범 사진 및 정보 수정"
-          >
-            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-            <span>수정</span>
-          </button>
-          <button
-            id="clearSlotFromDetailBtn"
-            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition flex items-center gap-1 cursor-pointer"
-            title="이 칸을 다시 빈 슬롯으로 비웁니다"
-          >
-            <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
-            <span>칸 비우기</span>
-          </button>
-          <button
-            id="closeDetailModalBtn"
-            class="p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-200/70 transition cursor-pointer"
-            title="닫기"
-          >
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
         </div>
       </div>
 
-      <!-- 모달 본문 -->
-      <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
-          <!-- 왼쪽: 1:1 앨범 커버 + 바이닐 레코드 -->
-          <div class="md:col-span-5 flex justify-center">
-            <div class="relative w-52 h-52 sm:w-60 sm:h-60 flex items-center">
-              <div class="hidden sm:flex absolute -right-8 w-52 h-52 rounded-full bg-stone-900 border-4 border-stone-800 shadow-xl items-center justify-center vinyl-spin">
-                <div class="w-40 h-40 rounded-full border border-stone-700/60 flex items-center justify-center">
-                  <div class="w-28 h-28 rounded-full border border-stone-700/60 flex items-center justify-center">
-                    <div class="w-16 h-16 rounded-full bg-amber-700 border-2 border-amber-200/40 flex items-center justify-center">
-                      <div class="w-3 h-3 rounded-full bg-cream-50"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="relative z-10 w-52 h-52 sm:w-56 sm:h-56 aspect-square rounded-xl overflow-hidden shadow-2xl border border-stone-900/15 bg-stone-200">
-                <img
-                  id="detailCoverImg"
-                  src=""
-                  alt="앨범 커버"
-                  class="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          </div>
+      <!-- 감상평 / 메모 -->
+      <div class="mt-6 pt-5 border-t border-amber-500/15">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-300/70 mb-2">앨범 소개 및 내 감상평</h3>
+        <p id="detailMemo" class="text-sm text-stone-200 leading-relaxed whitespace-pre-line bg-black/25 rounded-xl p-3.5 border border-white/5"></p>
+      </div>
 
-          <!-- 오른쪽: 앨범 기본 정보 & Spotify 청취 데이터 & 감상 노트 -->
-          <div class="md:col-span-7 space-y-4">
-            <div>
-              <p id="detailArtist" class="text-sm sm:text-base font-semibold text-amber-800 tracking-wide">
-                아티스트명
-              </p>
-              <h2 id="detailTitle" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mt-1 leading-snug">
-                앨범 타이틀
-              </h2>
-            </div>
-
-            <!-- Spotify 청취 분석 요약 카드 (연동 시 표시) -->
-            <div id="detailSpotifyStatsBox" class="hidden p-3.5 rounded-2xl bg-emerald-950 text-emerald-50 border border-emerald-500/30 space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="inline-flex items-center gap-1.5 font-bold text-[#1ed760]">
-                  <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
-                  Spotify 내 청취 분석
-                </span>
-                <span id="detailPlayCount" class="font-semibold text-emerald-200">0회 재생</span>
-              </div>
-              <p id="detailTopTrackNote" class="text-xs text-emerald-100/90">
-                가장 많이 들은 수록곡: -
-              </p>
-            </div>
-
-            <!-- 감상평 카드 -->
-            <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-900/15 space-y-1.5">
-              <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
-                <i data-lucide="quote" class="w-3.5 h-3.5"></i>
-                <span>앨범 메모 & 감상평</span>
-              </div>
-              <p id="detailReview" class="text-sm text-stone-700 leading-relaxed whitespace-pre-line">
-                감상평 내용이 여기에 표시됩니다.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- 하단: 수록곡(트랙리스트) 섹션 -->
-        <div class="pt-2 border-t border-stone-200/80">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3 flex items-center gap-1.5">
-            <i data-lucide="list-music" class="w-4 h-4 text-amber-800"></i>
-            <span>수록곡 트랙리스트</span>
-          </h3>
-          <ol id="detailTracks" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-stone-700">
-            <!-- JS로 트랙 항목 렌더링 -->
-          </ol>
-        </div>
+      <!-- 수록곡 트랙리스트 -->
+      <div class="mt-5">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-300/70 mb-2">수록곡 트랙리스트</h3>
+        <div id="detailTracks" class="bg-black/25 rounded-xl p-3.5 border border-white/5 text-sm text-stone-200 space-y-1.5 max-h-48 overflow-y-auto"></div>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 3. Spotify 계정 연동 및 청취 순위 분석 모달 -->
-  <!-- ===================================================================== -->
-  <div
-    id="spotifyModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-  >
-    <div class="bg-cream-50 w-full max-w-2xl rounded-3xl shadow-2xl border border-emerald-900/20 overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-[#1DB954] text-stone-950 flex items-center justify-center">
-            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-              <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-            </svg>
+  <!-- 2. 빈 칸 채우기 / 앨범 편집 모달 -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'editModal')">
+    <div class="bg-[#231710] border border-amber-500/30 rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl p-6 relative">
+      <button onclick="closeModal('editModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-amber-200 flex items-center justify-center">✕</button>
+
+      <h2 id="editModalHeading" class="text-lg font-bold text-amber-50 mb-4">앨범 꽂기</h2>
+
+      <div class="flex flex-col sm:flex-row gap-4 items-center mb-4">
+        <!-- 1:1 미리보기 & 파일 업로드 -->
+        <div onclick="document.getElementById('singleCoverInput').click()" class="w-36 h-36 shrink-0 rounded-lg border-2 border-dashed border-amber-400/50 bg-black/40 flex flex-col items-center justify-center cursor-pointer hover:border-amber-300 overflow-hidden relative group">
+          <img id="editCoverPreview" src="" alt="" class="hidden w-full h-full object-cover" />
+          <div id="editCoverPlaceholder" class="text-center p-2">
+            <span class="text-2xl block mb-1">🖼️</span>
+            <span class="text-xs text-amber-200/80 font-medium">1:1 사진 선택</span>
           </div>
+          <div class="hidden group-hover:flex absolute inset-0 bg-black/60 items-center justify-center text-xs text-white font-medium">
+            사진 변경
+          </div>
+        </div>
+        <input type="file" id="singleCoverInput" accept="image/*" class="hidden" onchange="handleSingleCoverChange(event)" />
+
+        <div class="flex-1 w-full space-y-2.5">
           <div>
-            <h2 class="font-serif text-lg font-bold">Spotify 계정 연동 & 청취 순위</h2>
-            <p class="text-[11px] text-stone-400">책장에 꽂힌 앨범 중 어떤 앨범의 노래를 가장 많이 들었는지 순위를 매깁니다</p>
+            <label class="block text-xs text-amber-200/70 mb-1">앨범 제목</label>
+            <input id="editTitleInput" type="text" placeholder="예: 25 또는 정규 1집" class="w-full px-3 py-2 rounded-lg bg-black/40 border border-amber-500/25 text-sm text-white focus:outline-none focus:border-amber-400" />
           </div>
-        </div>
-        <button
-          id="closeSpotifyModalBtn"
-          class="p-2 rounded-xl text-stone-400 hover:text-white hover:bg-stone-800 transition cursor-pointer"
-        >
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="p-6 overflow-y-auto space-y-5">
-        <!-- 현재 연동 상태 배너 -->
-        <div class="p-4 rounded-2xl bg-stone-100 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <p class="text-xs font-bold text-stone-500 uppercase">현재 연동 상태</p>
-            <p id="spotifyStatusText" class="text-sm font-semibold text-stone-800">연결되지 않음</p>
-          </div>
-          <button
-            id="disconnectSpotifyBtn"
-            class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition cursor-pointer self-start sm:self-auto"
-          >
-            연동 해제
-          </button>
-        </div>
-
-        <!-- 집계 기간 선택 -->
-        <div class="space-y-2">
-          <label class="block text-xs font-bold text-stone-700">청취 순위 집계 기간</label>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-timerange="short_term" class="time-range-btn px-3 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-stone-700 hover:border-[#1DB954] transition cursor-pointer">
-              최근 4주
-            </button>
-            <button type="button" data-timerange="medium_term" class="time-range-btn px-3 py-2 rounded-xl text-xs font-semibold border-2 border-[#1DB954] bg-emerald-50 text-emerald-900 transition cursor-pointer">
-              최근 6개월
-            </button>
-            <button type="button" data-timerange="long_term" class="time-range-btn px-3 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-stone-700 hover:border-[#1DB954] transition cursor-pointer">
-              전체 누적
-            </button>
+            <div class="col-span-2">
+              <label class="block text-xs text-amber-200/70 mb-1">아티스트</label>
+              <input id="editArtistInput" type="text" placeholder="예: Adele" class="w-full px-3 py-2 rounded-lg bg-black/40 border border-amber-500/25 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-amber-200/70 mb-1">발매 연도</label>
+              <input id="editYearInput" type="text" placeholder="2024" class="w-full px-3 py-2 rounded-lg bg-black/40 border border-amber-500/25 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
           </div>
         </div>
+      </div>
 
-        <!-- 방법 A: 실제 Spotify OAuth PKCE 계정 연동 -->
-        <div class="p-4 rounded-2xl bg-white border border-stone-200 space-y-3">
-          <div>
-            <span class="inline-block px-2 py-0.5 rounded-md bg-stone-900 text-[#1ed760] text-[10px] font-bold mb-1">실제 내 Spotify 계정 연동</span>
-            <h3 class="text-sm font-bold text-stone-900">Spotify Client ID로 내 실제 재생 기록 연결</h3>
-            <p class="text-xs text-stone-500 mt-0.5 leading-relaxed">
-              Spotify Developer Dashboard에서 아래 Redirect URI를 등록한 뒤 Client ID를 입력하면, 내 실제 Top 트랙 및 저장 앨범을 불러와 책장 앨범과 매칭하거나 빈 칸에 바로 채울 수 있습니다.
-            </p>
-          </div>
-
-          <div class="flex items-center gap-2 bg-stone-100 px-3 py-2 rounded-xl border border-stone-200">
-            <span class="text-[11px] font-semibold text-stone-500 shrink-0">Redirect URI:</span>
-            <input
-              type="text"
-              id="spotifyRedirectUriDisplay"
-              readonly
-              class="w-full bg-transparent text-xs text-stone-700 font-mono focus:outline-none"
-            />
-            <button
-              type="button"
-              id="copyRedirectUriBtn"
-              class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 text-[11px] font-semibold text-stone-700 hover:bg-stone-50 shrink-0 cursor-pointer"
-            >
-              복사
-            </button>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input
-              type="text"
-              id="spotifyClientIdInput"
-              placeholder="Spotify Client ID 입력..."
-              class="flex-1 px-3.5 py-2 text-xs bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1DB954]/50 focus:border-[#1DB954]"
-            />
-            <button
-              type="button"
-              id="connectRealSpotifyBtn"
-              class="px-4 py-2 rounded-xl bg-[#1DB954] hover:bg-[#169c46] text-white text-xs font-bold transition shrink-0 cursor-pointer"
-            >
-              실제 계정 로그인 연동
-            </button>
-          </div>
-        </div>
-
-        <!-- 방법 B: 책장 앨범 기반 청취 순위 분석 시뮬레이션 -->
-        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-500/25 space-y-2.5">
-          <h3 class="text-sm font-bold text-stone-900">현재 책장에 꽂힌 앨범으로 청취 순위 즉시 체험</h3>
-          <p class="text-xs text-stone-600 leading-relaxed">
-            Client ID 없이도 현재 내가 책장에 꽂아 둔 앨범들을 대상으로 재생 횟수와 순위 배지를 즉시 시뮬레이션합니다.
-          </p>
-          <button
-            id="syncDemoSpotifyBtn"
-            class="w-full py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <i data-lucide="sparkles" class="w-4 h-4 text-[#1ed760]"></i>
-            <span>내 책장 앨범 청취 순위 산출하기</span>
+      <!-- 자동 검색 / Spotify 가져오기 도우미 -->
+      <div class="mb-4 p-3 rounded-xl bg-amber-950/50 border border-amber-500/20 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-amber-200/80">제목이나 수록곡을 자동으로 채우려면:</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="autoFetchMetadata()" id="autoFetchBtn" class="px-2.5 py-1.5 rounded-lg bg-amber-600/80 hover:bg-amber-500 text-white text-xs font-medium transition">
+            🔍 정보·수록곡 자동 찾기
+          </button>
+          <button type="button" id="modalSpotifyPickBtn" onclick="openSpotifyImportModal(true)" class="hidden px-2.5 py-1.5 rounded-lg bg-[#1DB954]/80 hover:bg-[#1DB954] text-black text-xs font-semibold transition">
+            Spotify 내 앨범 선택
           </button>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- ===================================================================== -->
-  <!-- 4. 내 Spotify 청취 순위 Top 10 리더보드 모달 -->
-  <!-- ===================================================================== -->
-  <div
-    id="leaderboardModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-  >
-    <div class="bg-cream-50 w-full max-w-xl rounded-3xl shadow-2xl border border-amber-900/20 overflow-hidden max-h-[88vh] flex flex-col">
-      <div class="px-6 py-4 bg-gradient-to-r from-stone-900 to-amber-950 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i data-lucide="trophy" class="w-5 h-5 text-amber-400"></i>
-          <div>
-            <h2 class="font-serif text-lg font-bold">내 Spotify 최다 청취 앨범 Top 10</h2>
-            <p id="leaderboardSubtitle" class="text-[11px] text-amber-200/80">기준: 최근 6개월 스트리밍 집계</p>
-          </div>
+      <!-- 검색 결과 후보 리스트 -->
+      <div id="searchResultsBox" class="hidden mb-4 max-h-40 overflow-y-auto rounded-xl bg-black/50 border border-amber-500/25 divide-y divide-white/5"></div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-amber-200/70 mb-1">수록곡 트랙리스트 (한 줄에 한 곡씩)</label>
+          <textarea id="editTracksInput" rows="4" placeholder="1. 첫 번째 트랙&#10;2. 두 번째 트랙&#10;3. 세 번째 트랙" class="w-full px-3 py-2 rounded-lg bg-black/40 border border-amber-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
         </div>
-        <button
-          id="closeLeaderboardBtn"
-          class="p-2 rounded-xl text-stone-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
-        >
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div id="leaderboardList" class="p-4 sm:p-6 overflow-y-auto space-y-2.5">
-        <!-- JS로 Top 10 목록 렌더링 -->
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- 5. Spotify 내 앨범 가져오기 피커 모달 -->
-  <!-- ===================================================================== -->
-  <div
-    id="spotifyLibraryModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/75 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-  >
-    <div class="bg-cream-50 w-full max-w-xl rounded-3xl shadow-2xl border border-emerald-900/20 overflow-hidden max-h-[85vh] flex flex-col">
-      <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between">
-        <h3 class="font-serif text-base font-bold">내 Spotify에서 앨범 선택하여 슬롯 채우기</h3>
-        <button
-          id="closeSpotifyLibraryBtn"
-          class="p-1.5 rounded-xl text-stone-400 hover:text-white cursor-pointer"
-        >
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div id="spotifyLibraryList" class="p-4 overflow-y-auto space-y-2">
-        <!-- Spotify 실제 앨범 목록 렌더링 -->
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- 6. 전체 비우기 확인 모달 & 토스트 메시지 -->
-  <!-- ===================================================================== -->
-  <div
-    id="confirmClearAllModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/70 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-  >
-    <div class="bg-cream-50 w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-amber-900/20 space-y-4">
-      <div class="flex items-center gap-3 text-red-700">
-        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        <div>
+          <label class="block text-xs text-amber-200/70 mb-1">앨범 설명 및 나만의 감상평</label>
+          <textarea id="editMemoInput" rows="2" placeholder="이 앨범에 얽힌 기억이나 좋아하는 이유를 적어보세요." class="w-full px-3 py-2 rounded-lg bg-black/40 border border-amber-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
         </div>
-        <h3 class="font-serif text-lg font-bold text-stone-900">책장을 모두 비울까요?</h3>
       </div>
-      <p class="text-sm text-stone-600 leading-relaxed">
-        꽂혀 있는 모든 앨범 사진과 정보가 지워지고 빈 슬롯 상태로 초기화됩니다.
-      </p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button
-          id="cancelClearAllBtn"
-          class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-200/70 transition cursor-pointer"
-        >
-          취소
-        </button>
-        <button
-          id="confirmClearAllBtn"
-          class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition cursor-pointer"
-        >
-          모두 비우기
-        </button>
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeModal('editModal')" class="px-4 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 text-sm">취소</button>
+        <button onclick="saveSlotEdit()" class="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold shadow-md">책장에 꽂기</button>
       </div>
     </div>
   </div>
 
-  <!-- 알림 토스트 배너 -->
-  <div
-    id="toastBanner"
-    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-stone-900 text-cream-50 text-sm px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 border border-amber-500/30"
-  >
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
-    <span id="toastMessage">저장되었습니다.</span>
+  <!-- 3. 내 Spotify 라이브러리에서 앨범 가져오기 모달 -->
+  <div id="spotifyImportModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'spotifyImportModal')">
+    <div class="bg-[#1b1410] border border-[#1DB954]/40 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl p-6 relative">
+      <button onclick="closeModal('spotifyImportModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-stone-300 flex items-center justify-center">✕</button>
+      <h2 class="text-lg font-bold text-white mb-1">내 Spotify 앨범에서 가져오기</h2>
+      <p class="text-xs text-stone-400 mb-4">앨범을 선택하면 커버 이미지, 제목, 아티스트, 전체 수록곡이 자동으로 채워집니다.</p>
+      <div id="spotifyAlbumList" class="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-3 pr-1">
+        <div class="col-span-full text-center py-8 text-stone-400 text-sm">불러오는 중...</div>
+      </div>
+    </div>
   </div>
+
+  <!-- 알림 토스트 -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-stone-900/95 border border-amber-400/40 text-amber-100 text-xs sm:text-sm shadow-xl transition-opacity"></div>
 
   <script>
-    // =========================================================================
-    // 1. 슬롯 기반 데이터 모델 (가짜 예시 데이터 0개, 깔끔한 빈 슬롯 시작)
-    // =========================================================================
-    const SLOTS_STORAGE_KEY = 'my_album_shelf_slots_v2';
-    const SPOTIFY_STORAGE_KEY = 'my_album_shelf_spotify_v2';
-    const INITIAL_SLOT_COUNT = 45; // 15칸 x 3페이지 기본 구성
+    // ==========================================
+    // 발급받은 Spotify Client ID 내장
+    // ==========================================
+    const SPOTIFY_CLIENT_ID = '39d0c98e9b584c8f9498c20ccb217198';
+    const STORAGE_KEY = 'music_bookshelf_slots_v2';
+    const SPOTIFY_TOKEN_KEY = 'music_bookshelf_spotify_token';
+    const SLOTS_PER_PAGE = 15; // 3단 x 5열
 
     let slots = [];
-    let selectedSlotIndex = null;
-    let pendingCoverDataUrl = null;
-
-    // 다중 페이지 상태
     let currentPage = 0;
-    let totalPages = 1;
+    let sortByRank = false;
+    let activeSlotIndex = null;
+    let tempCoverDataUrl = '';
+    let tempSpotifyAlbumId = null;
+    let spotifyToken = null;
+    let spotifyUserAlbums = [];
+    let fillSingleSlotMode = false;
 
-    // Spotify 연동 상태
-    let spotifyState = {
-      connected: false,
-      mode: null, // 'oauth' | 'demo'
-      timeRange: 'medium_term',
-      userName: '',
-      clientId: '',
-      sortByRank: false,
-      rankings: {}, // { [slotIndex]: { rank, playCount, topTrack } }
-      fetchedLibraryAlbums: []
-    };
+    // 초기화
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadSlotsFromStorage();
+      await handleSpotifyRedirectCallback();
+      restoreSpotifySession();
+      renderShelf();
+      setupSwipeAndDrag();
+    });
 
-    function createEmptySlots(count = INITIAL_SLOT_COUNT) {
-      return Array.from({ length: count }, () => null);
+    function loadSlotsFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          slots = JSON.parse(saved);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      if (!Array.isArray(slots) || slots.length === 0) {
+        slots = Array.from({ length: 45 }, () => null);
+      }
     }
 
-    function loadState() {
+    function saveSlotsToStorage() {
       try {
-        const savedSlots = localStorage.getItem(SLOTS_STORAGE_KEY);
-        if (savedSlots) {
-          const parsed = JSON.parse(savedSlots);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            slots = parsed;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slots));
+      } catch (e) {
+        showToast('브라우저 저장 공간이 부족합니다. 일부 이미지를 줄여서 올려주세요.');
+      }
+    }
+
+    function addMoreSlots() {
+      slots.push(...Array.from({ length: SLOTS_PER_PAGE }, () => null));
+      saveSlotsToStorage();
+      currentPage = Math.ceil(slots.length / SLOTS_PER_PAGE) - 1;
+      renderShelf();
+      showToast('새 책장 페이지(15칸)가 추가되었습니다.');
+    }
+
+    // ==========================================
+    // 책장 렌더링 (3단 선반 x 5열)
+    // ==========================================
+    function getDisplaySlots() {
+      if (!sortByRank) {
+        return slots.map((item, idx) => ({ item, originalIndex: idx }));
+      }
+      const filled = [];
+      const empty = [];
+      slots.forEach((item, idx) => {
+        if (item) filled.push({ item, originalIndex: idx });
+        else empty.push({ item: null, originalIndex: idx });
+      });
+      filled.sort((a, b) => {
+        const rA = a.item.rank || 9999;
+        const rB = b.item.rank || 9999;
+        if (rA !== rB) return rA - rB;
+        return a.originalIndex - b.originalIndex;
+      });
+      return [...filled, ...empty];
+    }
+
+    function renderShelf() {
+      const displayList = getDisplaySlots();
+      const totalPages = Math.max(1, Math.ceil(displayList.length / SLOTS_PER_PAGE));
+      if (currentPage >= totalPages) currentPage = totalPages - 1;
+      if (currentPage < 0) currentPage = 0;
+
+      const startIdx = currentPage * SLOTS_PER_PAGE;
+      const pageItems = displayList.slice(startIdx, startIdx + SLOTS_PER_PAGE);
+
+      const viewport = document.getElementById('shelfViewport');
+      let html = '';
+
+      // 3개의 선반 단 생성 (단당 5개)
+      for (let row = 0; row < 3; row++) {
+        const rowItems = pageItems.slice(row * 5, row * 5 + 5);
+        html += `<div class="shelf-row">`;
+        html += `<div class="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-5 pb-3 relative z-10">`;
+
+        rowItems.forEach(({ item, originalIndex }) => {
+          if (item && item.cover) {
+            const rankBadge = item.rank
+              ? `<div class="absolute top-1.5 left-1.5 z-20 px-1.5 py-0.5 rounded bg-black/80 border border-[#1DB954]/70 text-[#1ed760] text-[10px] sm:text-xs font-bold shadow">
+                   ${item.rank === 1 ? '👑 #1' : '#' + item.rank}
+                 </div>`
+              : '';
+
+            html += `
+              <div onclick="openDetailModal(${originalIndex})" class="album-slot album-filled group overflow-hidden">
+                ${rankBadge}
+                <img src="${item.cover}" alt="${escapeHtml(item.title || '앨범')}" class="w-full h-full object-cover" loading="lazy" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <p class="text-xs font-bold text-white truncate">${escapeHtml(item.title || '제목 없음')}</p>
+                  <p class="text-[10px] text-amber-200/80 truncate">${escapeHtml(item.artist || '')}</p>
+                </div>
+              </div>
+            `;
           } else {
-            slots = createEmptySlots(INITIAL_SLOT_COUNT);
-            saveSlots();
+            html += `
+              <div onclick="openEditModal(${originalIndex})" class="album-slot album-empty flex flex-col items-center justify-center group">
+                <span class="text-xl sm:text-2xl text-amber-300/35 group-hover:text-amber-200/90 transition">+</span>
+                <span class="text-[10px] text-amber-200/30 group-hover:text-amber-200/75 mt-1">사진 넣기</span>
+              </div>
+            `;
           }
-        } else {
-          slots = createEmptySlots(INITIAL_SLOT_COUNT);
-          saveSlots();
+        });
+
+        html += `</div>`;
+        html += `<div class="shelf-plank"></div>`;
+        html += `</div>`;
+      }
+
+      viewport.innerHTML = html;
+
+      // 페이지네이션 UI 업데이트
+      document.getElementById('prevPageBtn').disabled = currentPage === 0;
+      document.getElementById('nextPageBtn').disabled = currentPage >= totalPages - 1;
+      document.getElementById('pageIndicatorText').textContent = `${currentPage + 1} / ${totalPages} 페이지 (좌우로 밀어서 넘기기)`;
+
+      const dotsContainer = document.getElementById('pageDots');
+      dotsContainer.innerHTML = Array.from({ length: totalPages }, (_, i) => `
+        <button onclick="goToPage(${i})" class="h-2 rounded-full transition-all ${i === currentPage ? 'w-6 bg-amber-400' : 'w-2 bg-amber-200/25 hover:bg-amber-200/50'}"></button>
+      `).join('');
+    }
+
+    function changePage(delta) {
+      const totalPages = Math.max(1, Math.ceil(slots.length / SLOTS_PER_PAGE));
+      const next = currentPage + delta;
+      if (next >= 0 && next < totalPages) {
+        currentPage = next;
+        renderShelf();
+      }
+    }
+
+    function goToPage(pageIndex) {
+      currentPage = pageIndex;
+      renderShelf();
+    }
+
+    function toggleSortMode() {
+      sortByRank = !sortByRank;
+      document.getElementById('sortIcon').textContent = sortByRank ? '👑' : '📚';
+      document.getElementById('sortLabel').textContent = sortByRank ? 'Spotify 순위순' : '책장 순서대로';
+      currentPage = 0;
+      renderShelf();
+    }
+
+    // ==========================================
+    // 좌우 스와이프 & 드래그 앤 드롭 업로드
+    // ==========================================
+    function setupSwipeAndDrag() {
+      const dropZone = document.getElementById('bookshelfDropZone');
+      const dropOverlay = document.getElementById('dropOverlay');
+      let startX = 0;
+      let isSwiping = false;
+
+      dropZone.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        isSwiping = true;
+      }, { passive: true });
+
+      dropZone.addEventListener('touchend', (e) => {
+        if (!isSwiping) return;
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 55) {
+          changePage(diff < 0 ? 1 : -1);
         }
-      } catch (e) {
-        slots = createEmptySlots(INITIAL_SLOT_COUNT);
-      }
+        isSwiping = false;
+      });
 
-      try {
-        const savedSpotify = localStorage.getItem(SPOTIFY_STORAGE_KEY);
-        if (savedSpotify) {
-          spotifyState = { ...spotifyState, ...JSON.parse(savedSpotify) };
+      dropZone.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.album-slot')) return;
+        startX = e.clientX;
+        isSwiping = true;
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (!isSwiping) return;
+        const diff = e.clientX - startX;
+        if (Math.abs(diff) > 70) {
+          changePage(diff < 0 ? 1 : -1);
         }
-      } catch (e) {
-        console.error(e);
-      }
+        isSwiping = false;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (document.querySelector('.fixed:not(.hidden)')) return;
+        if (e.key === 'ArrowLeft') changePage(-1);
+        if (e.key === 'ArrowRight') changePage(1);
+      });
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropOverlay.classList.remove('hidden');
+      });
+
+      dropZone.addEventListener('dragleave', (e) => {
+        if (!dropZone.contains(e.relatedTarget)) {
+          dropOverlay.classList.add('hidden');
+        }
+      });
+
+      dropZone.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        dropOverlay.classList.add('hidden');
+        const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+        if (files.length > 0) {
+          await processMultipleImageFiles(files);
+        }
+      });
     }
 
-    function saveSlots() {
-      try {
-        localStorage.setItem(SLOTS_STORAGE_KEY, JSON.stringify(slots));
-      } catch (err) {
-        showToast('브라우저 저장 공간이 부족합니다. 상단 [백업]으로 데이터를 저장해 두세요.');
-      }
-    }
-
-    function saveSpotifyState() {
-      try {
-        localStorage.setItem(SPOTIFY_STORAGE_KEY, JSON.stringify(spotifyState));
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    // =========================================================================
-    // 2. 이미지 1:1 정사각형 크롭 & 파일명에서 아티스트/앨범명 자동 파싱
-    // =========================================================================
-    function processImageToSquareDataUrl(file) {
+    // ==========================================
+    // 이미지 1:1 정사각형 크롭 & 일괄 업로드
+    // ==========================================
+    function cropImageToSquareDataUrl(file, size = 500) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const size = 460;
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
             const ctx = canvas.getContext('2d');
-
             const minSide = Math.min(img.width, img.height);
             const sx = (img.width - minSide) / 2;
             const sy = (img.height - minSide) / 2;
-
             ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            resolve(canvas.toDataURL('image/jpeg', 0.84));
+            resolve(canvas.toDataURL('image/jpeg', 0.86));
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -1003,1415 +681,618 @@
       });
     }
 
-    function parseMetadataFromFilename(filename) {
-      const base = filename.replace(/\.[^/.]+$/, '').replace(/[_]+/g, ' ').trim();
-      let year = '';
-      const yearMatch = base.match(/\((19\d{2}|20\d{2})\)|\[(19\d{2}|20\d{2})\]/);
-      if (yearMatch) {
-        year = yearMatch[1] || yearMatch[2];
-      }
-      const cleaned = base.replace(/\((19\d{2}|20\d{2})\)|\[(19\d{2}|20\d{2})\]/g, '').trim();
+    function parseFilenameMetadata(filename) {
+      const base = filename.replace(/\.[^/.]+$/, '').trim();
+      const yearMatch = base.match(/\((\d{4})\)|\[(\d{4})\]/);
+      const year = yearMatch ? (yearMatch[1] || yearMatch[2]) : '';
+      const cleaned = base.replace(/\((\d{4})\)|\[(\d{4})\]/g, '').trim();
 
-      const parts = cleaned.split(/\s+-\s+|\s+–\s+/);
-      if (parts.length >= 2) {
+      if (cleaned.includes(' - ')) {
+        const parts = cleaned.split(' - ');
         return {
           artist: parts[0].trim(),
           title: parts.slice(1).join(' - ').trim(),
           year
         };
       }
-      return {
-        artist: '',
-        title: cleaned,
-        year
-      };
+      return { artist: '', title: cleaned, year };
     }
 
-    // =========================================================================
-    // 3. 온라인 앨범·수록곡 자동 검색 (iTunes 공개 API 연동 - API 키 불필요)
-    // =========================================================================
-    async function searchAlbumMetadataOnline(query) {
-      const resultsBox = document.getElementById('autoLookupResults');
-      if (!query.trim()) {
-        showToast('검색할 앨범명이나 아티스트 이름을 입력해 주세요.');
-        return;
+    async function handleBulkUpload(event) {
+      const files = Array.from(event.target.files).filter(f => f.type.startsWith('image/'));
+      if (files.length > 0) {
+        await processMultipleImageFiles(files);
       }
-
-      resultsBox.classList.remove('hidden');
-      resultsBox.innerHTML = `
-        <div class="p-3 text-xs text-stone-600 bg-white rounded-xl border border-stone-200 flex items-center gap-2">
-          <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-amber-800"></i>
-          <span>"${escapeHtml(query)}" 앨범 정보와 수록곡을 찾는 중...</span>
-        </div>
-      `;
-      lucide.createIcons();
-
-      try {
-        const res = await fetch(
-          `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=album&country=KR&limit=6`
-        );
-        const data = await res.json();
-        const albumsFound = data.results || [];
-
-        if (albumsFound.length === 0) {
-          resultsBox.innerHTML = `
-            <div class="p-3 text-xs text-stone-500 bg-white rounded-xl border border-stone-200">
-              일치하는 앨범을 찾지 못했습니다. 영문 또는 다른 키워드로 다시 검색해 보세요.
-            </div>
-          `;
-          return;
-        }
-
-        resultsBox.innerHTML = '';
-        albumsFound.forEach(item => {
-          const thumb = (item.artworkUrl100 || '').replace('100x100bb', '200x200bb');
-          const releaseYear = (item.releaseDate || '').slice(0, 4);
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'w-full p-2 rounded-xl bg-white hover:bg-amber-50 border border-stone-200 flex items-center gap-2.5 text-left transition cursor-pointer';
-          btn.innerHTML = `
-            <img src="${thumb}" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-stone-200" />
-            <div class="flex-1 min-w-0">
-              <p class="text-xs font-bold text-stone-900 truncate">${escapeHtml(item.collectionName)}</p>
-              <p class="text-[11px] text-stone-500 truncate">${escapeHtml(item.artistName)} · ${releaseYear || '-'} · ${item.trackCount || '?'}곡</p>
-            </div>
-            <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-lg shrink-0">적용</span>
-          `;
-
-          btn.onclick = () => applyOnlineAlbumSelection(item);
-          resultsBox.appendChild(btn);
-        });
-      } catch (err) {
-        console.error(err);
-        resultsBox.innerHTML = `
-          <div class="p-3 text-xs text-red-600 bg-white rounded-xl border border-red-200">
-            온라인 검색 중 네트워크 오류가 발생했습니다.
-          </div>
-        `;
-      }
+      event.target.value = '';
     }
 
-    async function applyOnlineAlbumSelection(albumItem) {
-      const resultsBox = document.getElementById('autoLookupResults');
-      document.getElementById('titleInput').value = albumItem.collectionName || '';
-      document.getElementById('artistInput').value = albumItem.artistName || '';
-      document.getElementById('yearInput').value = (albumItem.releaseDate || '').slice(0, 4);
+    async function processMultipleImageFiles(files) {
+      showToast(`${files.length}장의 앨범을 1:1 비율로 정리하는 중...`);
+      let placed = 0;
 
-      if (!pendingCoverDataUrl && albumItem.artworkUrl100) {
-        const highResCover = albumItem.artworkUrl100.replace('100x100bb', '600x600bb');
-        pendingCoverDataUrl = highResCover;
-        setFormCoverPreview(highResCover);
-      }
-
-      resultsBox.innerHTML = `
-        <div class="p-2.5 text-xs text-amber-900 bg-white rounded-xl border border-amber-300 flex items-center gap-2">
-          <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
-          <span>전체 수록곡 트랙리스트를 불러오는 중...</span>
-        </div>
-      `;
-      lucide.createIcons();
-
-      try {
-        const lookupRes = await fetch(
-          `https://itunes.apple.com/lookup?id=${albumItem.collectionId}&entity=song&country=KR`
-        );
-        const lookupData = await lookupRes.json();
-        const tracks = (lookupData.results || [])
-          .filter(r => r.wrapperType === 'track')
-          .sort((a, b) => (a.trackNumber || 0) - (b.trackNumber || 0))
-          .map((t, i) => `${t.trackNumber || i + 1}. ${t.trackName}`);
-
-        if (tracks.length > 0) {
-          document.getElementById('tracksInput').value = tracks.join('\n');
-          document.getElementById('tracksCountHint').textContent = `총 ${tracks.length}곡 자동 입력됨`;
-        }
-        resultsBox.classList.add('hidden');
-        showToast(`"${albumItem.collectionName}" 정보와 수록곡 ${tracks.length}곡이 채워졌습니다!`);
-      } catch (err) {
-        resultsBox.classList.add('hidden');
-        showToast('앨범 기본 정보가 입력되었습니다.');
-      }
-    }
-
-    // =========================================================================
-    // 4. 반응형 페이지당 슬롯 수 계산 & 책장 렌더링
-    // =========================================================================
-    function getGridMetrics() {
-      const width = window.innerWidth;
-      if (width < 480) return { cols: 2, rows: 3, perPage: 6 };
-      if (width < 768) return { cols: 3, rows: 3, perPage: 9 };
-      if (width < 1024) return { cols: 4, rows: 3, perPage: 12 };
-      return { cols: 5, rows: 3, perPage: 15 };
-    }
-
-    function renderBookshelf() {
-      const sliderTrack = document.getElementById('bookshelfSliderTrack');
-      const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
-
-      sliderTrack.innerHTML = '';
-
-      let displayItems = slots.map((album, slotIndex) => ({ album, slotIndex }));
-
-      if (searchQuery) {
-        displayItems = displayItems.filter(({ album }) => {
-          if (!album) return false;
-          return (
-            album.title.toLowerCase().includes(searchQuery) ||
-            album.artist.toLowerCase().includes(searchQuery) ||
-            (album.review && album.review.toLowerCase().includes(searchQuery)) ||
-            (album.tracks && album.tracks.some(t => t.toLowerCase().includes(searchQuery)))
-          );
-        });
-      } else if (spotifyState.connected && spotifyState.sortByRank) {
-        displayItems = [...displayItems].sort((a, b) => {
-          const rankA = a.album && spotifyState.rankings[a.slotIndex] ? spotifyState.rankings[a.slotIndex].rank : 99999;
-          const rankB = b.album && spotifyState.rankings[b.slotIndex] ? spotifyState.rankings[b.slotIndex].rank : 99999;
-          if (rankA !== rankB) return rankA - rankB;
-          if (a.album && !b.album) return -1;
-          if (!a.album && b.album) return 1;
-          return a.slotIndex - b.slotIndex;
-        });
-      }
-
-      if (displayItems.length === 0) {
-        totalPages = 1;
-        currentPage = 0;
-        sliderTrack.style.transform = 'translateX(0%)';
-        sliderTrack.innerHTML = `
-          <div class="w-full shrink-0">
-            <div class="py-24 px-6 text-center text-amber-100/80 space-y-2">
-              <i data-lucide="search-x" class="w-10 h-10 mx-auto opacity-60"></i>
-              <p class="font-serif text-base">검색어와 일치하는 앨범이 없습니다.</p>
-            </div>
-            <div class="shelf-plank h-5 sm:h-6 w-full"></div>
-          </div>
-        `;
-        updatePaginationUI();
-        lucide.createIcons();
-        return;
-      }
-
-      const { cols, rows, perPage } = getGridMetrics();
-      const pages = [];
-      for (let i = 0; i < displayItems.length; i += perPage) {
-        pages.push(displayItems.slice(i, i + perPage));
-      }
-
-      totalPages = pages.length;
-      if (currentPage >= totalPages) {
-        currentPage = Math.max(0, totalPages - 1);
-      }
-
-      pages.forEach((pageItems) => {
-        const pageDiv = document.createElement('div');
-        pageDiv.className = 'w-full shrink-0';
-
-        for (let r = 0; r < rows; r++) {
-          const rowItems = pageItems.slice(r * cols, (r + 1) * cols);
-
-          const shelfWrapper = document.createElement('div');
-          shelfWrapper.className = 'relative pt-6 sm:pt-8';
-
-          const grid = document.createElement('div');
-          grid.className = 'px-4 sm:px-8 pb-0 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6 items-end min-h-[145px] sm:min-h-[175px]';
-
-          rowItems.forEach(({ album, slotIndex }) => {
-            const slotBtn = document.createElement('button');
-            slotBtn.type = 'button';
-            slotBtn.dataset.slotIndex = String(slotIndex);
-
-            if (!album) {
-              // 빈 슬롯(Empty Slot) 렌더링
-              slotBtn.setAttribute('aria-label', `빈 칸에 앨범 추가`);
-              slotBtn.className = 'group relative flex flex-col items-center text-center focus:outline-none cursor-pointer';
-              slotBtn.innerHTML = `
-                <div class="empty-slot-frame relative w-full aspect-square rounded-md flex flex-col items-center justify-center p-2 text-amber-100/55 group-hover:text-amber-200">
-                  <div class="w-9 h-9 rounded-full border border-dashed border-amber-200/40 group-hover:border-amber-300 group-hover:scale-110 transition flex items-center justify-center mb-1.5">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                  </div>
-                  <span class="text-[11px] font-medium tracking-tight">앨범 넣기</span>
-                </div>
-                <div class="w-[90%] h-1.5 bg-black/35 blur-[2px] rounded-full -mt-0.5 pointer-events-none"></div>
-              `;
-            } else {
-              // 채워진 앨범 렌더링
-              const rankInfo = spotifyState.connected ? spotifyState.rankings[slotIndex] : null;
-              slotBtn.setAttribute('aria-label', `${album.artist} - ${album.title} 상세 보기`);
-              slotBtn.className = 'group relative flex flex-col items-center text-left focus:outline-none cursor-pointer';
-
-              let rankBadgeHtml = '';
-              if (rankInfo) {
-                const rank = rankInfo.rank;
-                let badgeStyle = 'bg-stone-900/90 text-emerald-300 border-emerald-400/40';
-                let crown = '';
-                if (rank === 1) {
-                  badgeStyle = 'bg-gradient-to-r from-amber-400 to-yellow-500 text-stone-950 border-yellow-200 font-black shadow-lg';
-                  crown = '👑 ';
-                } else if (rank === 2) {
-                  badgeStyle = 'bg-gradient-to-r from-slate-200 to-slate-300 text-stone-900 border-white font-extrabold shadow-md';
-                } else if (rank === 3) {
-                  badgeStyle = 'bg-gradient-to-r from-amber-600 to-orange-700 text-amber-50 border-amber-300/50 font-extrabold shadow-md';
-                }
-
-                rankBadgeHtml = `
-                  <div class="absolute top-2 left-2 z-20 px-2 py-0.5 rounded-md text-[11px] border ${badgeStyle} tracking-tight">
-                    ${crown}#${rank}
-                  </div>
-                  <div class="absolute top-2 right-2 z-20 px-1.5 py-0.5 rounded-md bg-black/75 text-[10px] font-semibold text-[#1ed760] border border-[#1DB954]/30">
-                    ${rankInfo.playCount}회
-                  </div>
-                `;
-              }
-
-              slotBtn.innerHTML = `
-                <div class="album-sleeve relative w-full aspect-square rounded-md overflow-hidden bg-stone-800">
-                  ${rankBadgeHtml}
-                  <img
-                    src="${album.cover}"
-                    alt="${escapeHtml(album.title)}"
-                    onerror="this.src='https://placehold.co/400x400/58351e/fdfbf7?text=No+Image'"
-                    class="w-full h-full object-cover pointer-events-none"
-                    loading="lazy"
-                  />
-                  <div class="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-r from-white/25 to-transparent pointer-events-none"></div>
-                  <div class="absolute inset-0 bg-gradient-to-tr from-black/35 via-transparent to-white/10 opacity-80 group-hover:opacity-40 transition-opacity pointer-events-none"></div>
-
-                  <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/95 via-black/65 to-transparent translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none">
-                    <p class="text-[11px] font-bold text-white truncate">${escapeHtml(album.title)}</p>
-                    <p class="text-[10px] text-amber-200/90 truncate">${escapeHtml(album.artist)}</p>
-                  </div>
-                </div>
-                <div class="w-[94%] h-2 bg-black/65 blur-[3px] rounded-full -mt-1 pointer-events-none"></div>
-              `;
-            }
-
-            grid.appendChild(slotBtn);
-          });
-
-          const plank = document.createElement('div');
-          plank.className = 'shelf-plank h-5 sm:h-6 w-full relative z-10 flex items-center justify-end px-6';
-          plank.innerHTML = `<div class="w-full h-[1px] bg-amber-100/20"></div>`;
-
-          shelfWrapper.appendChild(grid);
-          shelfWrapper.appendChild(plank);
-          pageDiv.appendChild(shelfWrapper);
-        }
-
-        sliderTrack.appendChild(pageDiv);
-      });
-
-      goToPage(currentPage, false);
-      lucide.createIcons();
-    }
-
-    function goToPage(pageIndex, animate = true) {
-      const sliderTrack = document.getElementById('bookshelfSliderTrack');
-      currentPage = Math.max(0, Math.min(pageIndex, totalPages - 1));
-
-      if (!animate) {
-        sliderTrack.classList.add('is-dragging');
-      } else {
-        sliderTrack.classList.remove('is-dragging');
-      }
-
-      sliderTrack.style.transform = `translateX(-${currentPage * 100}%)`;
-
-      if (!animate) {
-        void sliderTrack.offsetWidth;
-        sliderTrack.classList.remove('is-dragging');
-      }
-
-      updatePaginationUI();
-    }
-
-    function updatePaginationUI() {
-      document.getElementById('pageIndicatorText').textContent = `${currentPage + 1} / ${totalPages} 페이지`;
-
-      const prevBtns = [document.getElementById('prevPageBtn'), document.getElementById('mobilePrevBtn')];
-      const nextBtns = [document.getElementById('nextPageBtn'), document.getElementById('mobileNextBtn')];
-
-      prevBtns.forEach(btn => { if (btn) btn.disabled = currentPage <= 0; });
-      nextBtns.forEach(btn => { if (btn) btn.disabled = currentPage >= totalPages - 1; });
-
-      const dotsContainer = document.getElementById('pageDotsContainer');
-      dotsContainer.innerHTML = '';
-      for (let i = 0; i < totalPages; i++) {
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.setAttribute('aria-label', `${i + 1}페이지로 이동`);
-        const isActive = i === currentPage;
-        dot.className = isActive
-          ? 'w-7 h-2.5 rounded-full bg-amber-800 transition-all cursor-pointer shadow-2xs'
-          : 'w-2.5 h-2.5 rounded-full bg-amber-900/25 hover:bg-amber-800/60 transition-all cursor-pointer';
-        dot.onclick = () => goToPage(i, true);
-        dotsContainer.appendChild(dot);
-      }
-    }
-
-    // =========================================================================
-    // 5. 여러 장 한꺼번에 올리기 (빈 슬롯부터 순서대로 일괄 채우기)
-    // =========================================================================
-    async function handleBulkImageUpload(fileList) {
-      const imageFiles = Array.from(fileList).filter(f => f.type.startsWith('image/'));
-      if (imageFiles.length === 0) return;
-
-      showToast(`${imageFiles.length}장의 앨범 커버를 책장 빈 칸에 정리하는 중...`);
-
-      let placedCount = 0;
-      let firstPlacedIndex = null;
-
-      for (const file of imageFiles) {
-        let emptyIdx = slots.findIndex(s => s === null);
+      for (const file of files) {
+        let emptyIdx = slots.findIndex(s => !s);
         if (emptyIdx === -1) {
-          emptyIdx = slots.length;
-          slots.push(...createEmptySlots(15));
+          slots.push(...Array.from({ length: SLOTS_PER_PAGE }, () => null));
+          emptyIdx = slots.findIndex(s => !s);
         }
 
-        try {
-          const squareCover = await processImageToSquareDataUrl(file);
-          const parsed = parseMetadataFromFilename(file.name);
-
-          slots[emptyIdx] = {
-            id: `alb-${Date.now()}-${emptyIdx}`,
-            title: parsed.title || `앨범 #${emptyIdx + 1}`,
-            artist: parsed.artist || '아티스트 미입력',
-            year: parsed.year || '',
-            cover: squareCover,
-            review: '',
-            tracks: []
-          };
-
-          if (firstPlacedIndex === null) firstPlacedIndex = emptyIdx;
-          placedCount++;
-        } catch (err) {
-          console.error(err);
-        }
+        const cover = await cropImageToSquareDataUrl(file);
+        const meta = parseFilenameMetadata(file.name);
+        slots[emptyIdx] = {
+          cover,
+          title: meta.title || '새 앨범',
+          artist: meta.artist || '',
+          year: meta.year || '',
+          tracks: [],
+          memo: '',
+          rank: null,
+          spotifyId: null
+        };
+        placed++;
       }
 
-      saveSlots();
-      if (firstPlacedIndex !== null) {
-        const { perPage } = getGridMetrics();
-        currentPage = Math.floor(firstPlacedIndex / perPage);
-      }
-      renderBookshelf();
-      showToast(`${placedCount}장의 앨범이 빈 칸에 꽂혔습니다! 앨범을 눌러 수록곡을 자동 검색할 수 있습니다.`);
+      saveSlotsToStorage();
+      renderShelf();
+      showToast(`${placed}장의 앨범이 빈 칸에 꽂혔습니다. 클릭해 정보와 수록곡을 채워보세요.`);
     }
 
-    // =========================================================================
-    // 6. 터치/마우스 좌우 스와이프 & 전체 화면 드래그 앤 드롭
-    // =========================================================================
-    function initShelfInteractions() {
-      const viewport = document.getElementById('bookshelfViewport');
-      const track = document.getElementById('bookshelfSliderTrack');
+    // ==========================================
+    // 상세 모달 & 편집 모달
+    // ==========================================
+    function openDetailModal(index) {
+      const item = slots[index];
+      if (!item) return openEditModal(index);
 
-      let isPointerDown = false;
-      let startX = 0;
-      let startY = 0;
-      let deltaX = 0;
-      let hasDragged = false;
+      activeSlotIndex = index;
+      document.getElementById('detailCover').src = item.cover;
+      document.getElementById('detailTitle').textContent = item.title || '제목 없음';
+      document.getElementById('detailArtist').textContent = item.artist || '아티스트 미입력';
+      document.getElementById('detailYear').textContent = item.year ? `${item.year}년 발매` : '';
 
-      const onStart = (clientX, clientY) => {
-        isPointerDown = true;
-        startX = clientX;
-        startY = clientY;
-        deltaX = 0;
-        hasDragged = false;
-        track.classList.add('is-dragging');
-      };
-
-      const onMove = (clientX, clientY) => {
-        if (!isPointerDown) return;
-        const dx = clientX - startX;
-        const dy = clientY - startY;
-
-        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-          hasDragged = true;
-          deltaX = dx;
-          const viewportWidth = viewport.offsetWidth || 1;
-          const basePercent = -currentPage * 100;
-          let dragPercent = (deltaX / viewportWidth) * 100;
-
-          if ((currentPage === 0 && dragPercent > 0) || (currentPage === totalPages - 1 && dragPercent < 0)) {
-            dragPercent *= 0.32;
-          }
-          track.style.transform = `translateX(${basePercent + dragPercent}%)`;
-        }
-      };
-
-      const onEnd = () => {
-        if (!isPointerDown) return;
-        isPointerDown = false;
-        track.classList.remove('is-dragging');
-
-        const threshold = Math.min(90, (viewport.offsetWidth || 300) * 0.18);
-        if (hasDragged) {
-          if (deltaX < -threshold && currentPage < totalPages - 1) {
-            goToPage(currentPage + 1, true);
-          } else if (deltaX > threshold && currentPage > 0) {
-            goToPage(currentPage - 1, true);
-          } else {
-            goToPage(currentPage, true);
-          }
-        }
-      };
-
-      viewport.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
-        onStart(e.clientX, e.clientY);
-      });
-      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
-      window.addEventListener('mouseup', onEnd);
-
-      viewport.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-          onStart(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: true });
-
-      viewport.addEventListener('touchmove', (e) => {
-        if (e.touches.length === 1) {
-          onMove(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: true });
-
-      viewport.addEventListener('touchend', onEnd);
-
-      viewport.addEventListener('click', (e) => {
-        if (hasDragged) {
-          e.stopPropagation();
-          e.preventDefault();
-          hasDragged = false;
-          return;
-        }
-        const btn = e.target.closest('button[data-slot-index]');
-        if (!btn) return;
-        const idx = Number(btn.dataset.slotIndex);
-        if (slots[idx]) {
-          openDetailModal(idx);
-        } else {
-          openFormModal(idx, null);
-        }
-      });
-
-      // 전체 화면 드래그 앤 드롭 업로드 지원
-      const dropOverlay = document.getElementById('globalDropOverlay');
-      let dragCounter = 0;
-
-      window.addEventListener('dragenter', (e) => {
-        if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
-          dragCounter++;
-          dropOverlay.classList.remove('hidden');
-          dropOverlay.classList.add('flex');
-        }
-      });
-
-      window.addEventListener('dragleave', () => {
-        dragCounter--;
-        if (dragCounter <= 0) {
-          dragCounter = 0;
-          dropOverlay.classList.add('hidden');
-          dropOverlay.classList.remove('flex');
-        }
-      });
-
-      window.addEventListener('dragover', (e) => {
-        if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
-          e.preventDefault();
-        }
-      });
-
-      window.addEventListener('drop', (e) => {
-        dragCounter = 0;
-        dropOverlay.classList.add('hidden');
-        dropOverlay.classList.remove('flex');
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-          e.preventDefault();
-          handleBulkImageUpload(e.dataTransfer.files);
-        }
-      });
-    }
-
-    // =========================================================================
-    // 7. 빈 슬롯 채우기 & 수정 모달 제어
-    // =========================================================================
-    function setFormCoverPreview(src) {
-      const previewImg = document.getElementById('coverPreviewImg');
-      const placeholder = document.getElementById('coverEmptyPlaceholder');
-      const overlay = document.getElementById('coverHoverOverlay');
-
-      if (src) {
-        previewImg.src = src;
-        previewImg.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-        overlay.classList.remove('hidden');
-        overlay.classList.add('flex');
-      } else {
-        previewImg.src = '';
-        previewImg.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-      }
-    }
-
-    function openFormModal(slotIndex, existingAlbum = null) {
-      const form = document.getElementById('albumForm');
-      form.reset();
-      document.getElementById('autoLookupResults').classList.add('hidden');
-      document.getElementById('tracksCountHint').textContent = '자동 찾기 시 전체 트랙이 채워집니다';
-
-      selectedSlotIndex = slotIndex;
-      document.getElementById('slotIndexInput').value = String(slotIndex);
-      document.getElementById('formSlotBadge').textContent = `슬롯 #${slotIndex + 1}`;
-
-      const spBtn = document.getElementById('openSpotifyPickerInFormBtn');
-      if (spotifyState.connected && spotifyState.fetchedLibraryAlbums.length > 0) {
-        spBtn.classList.remove('hidden');
-        spBtn.classList.add('inline-flex');
-      } else {
-        spBtn.classList.add('hidden');
-        spBtn.classList.remove('inline-flex');
-      }
-
-      if (existingAlbum) {
-        document.getElementById('formModalTitle').textContent = '앨범 정보 및 수록곡 수정';
-        document.getElementById('titleInput').value = existingAlbum.title || '';
-        document.getElementById('artistInput').value = existingAlbum.artist || '';
-        document.getElementById('yearInput').value = existingAlbum.year || '';
-        document.getElementById('reviewInput').value = existingAlbum.review || '';
-        document.getElementById('tracksInput').value = (existingAlbum.tracks || []).join('\n');
-        document.getElementById('autoSearchQueryInput').value =
-          `${existingAlbum.artist !== '아티스트 미입력' ? existingAlbum.artist : ''} ${existingAlbum.title}`.trim();
-        pendingCoverDataUrl = existingAlbum.cover || null;
-        if (pendingCoverDataUrl && pendingCoverDataUrl.startsWith('http')) {
-          document.getElementById('coverUrlInput').value = pendingCoverDataUrl;
-        }
-        setFormCoverPreview(pendingCoverDataUrl);
-      } else {
-        document.getElementById('formModalTitle').textContent = '빈 칸에 새 앨범 넣기';
-        pendingCoverDataUrl = null;
-        setFormCoverPreview(null);
-      }
-
-      const modal = document.getElementById('formModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
-    }
-
-    function closeFormModal() {
-      const modal = document.getElementById('formModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // =========================================================================
-    // 8. 앨범 상세 모달 제어
-    // =========================================================================
-    function openDetailModal(slotIndex) {
-      const album = slots[slotIndex];
-      if (!album) return;
-
-      selectedSlotIndex = slotIndex;
-      document.getElementById('detailSlotBadge').textContent = `슬롯 #${slotIndex + 1}`;
-      document.getElementById('detailCoverImg').src = album.cover;
-      document.getElementById('detailTitle').textContent = album.title;
-      document.getElementById('detailArtist').textContent = album.artist;
-      document.getElementById('detailYearBadge').textContent = album.year ? `${album.year}년` : '발매연도 미입력';
-      document.getElementById('detailReview').textContent =
-        album.review || '작성된 감상평이 없습니다. 상단 [수정]을 눌러 메모를 남겨보세요.';
-
-      document.getElementById('moveLeftBtn').disabled = slotIndex <= 0;
-      document.getElementById('moveRightBtn').disabled = slotIndex >= slots.length - 1;
-
-      const rankInfo = spotifyState.connected ? spotifyState.rankings[slotIndex] : null;
-      const rankBadge = document.getElementById('detailSpotifyRankBadge');
-      const statsBox = document.getElementById('detailSpotifyStatsBox');
-
-      if (rankInfo) {
-        rankBadge.textContent = `Spotify 청취 #${rankInfo.rank}위`;
+      const rankBadge = document.getElementById('detailRankBadge');
+      if (item.rank) {
+        rankBadge.textContent = `Spotify 내 청취 순위 #${item.rank}${item.playScore ? ` · 집중도 ${item.playScore}점` : ''}`;
         rankBadge.classList.remove('hidden');
-        statsBox.classList.remove('hidden');
-        document.getElementById('detailPlayCount').textContent = `누적 ${rankInfo.playCount}회 재생`;
-        document.getElementById('detailTopTrackNote').textContent = `가장 많이 들은 수록곡: "${rankInfo.topTrack}"`;
       } else {
         rankBadge.classList.add('hidden');
-        statsBox.classList.add('hidden');
       }
 
-      const tracksList = document.getElementById('detailTracks');
-      tracksList.innerHTML = '';
-      const tracks = Array.isArray(album.tracks) && album.tracks.length > 0
-        ? album.tracks
-        : ['등록된 수록곡이 없습니다. [수정] → [정보·수록곡 자동 찾기]로 트랙리스트를 채울 수 있습니다.'];
+      document.getElementById('detailMemo').textContent = item.memo || '아직 작성된 감상평이 없습니다. [정보·사진 수정]을 눌러 기록해 보세요.';
 
-      tracks.forEach((track) => {
-        const li = document.createElement('li');
-        li.className = 'px-3 py-2 rounded-xl bg-white/80 border border-stone-200/70 truncate';
-        li.textContent = track;
-        tracksList.appendChild(li);
-      });
+      const tracksEl = document.getElementById('detailTracks');
+      if (item.tracks && item.tracks.length > 0) {
+        tracksEl.innerHTML = item.tracks.map((t, i) => `
+          <div class="flex items-center gap-2.5 py-1 border-b border-white/5 last:border-0">
+            <span class="text-xs text-amber-400/70 w-5 text-right">${i + 1}.</span>
+            <span class="truncate">${escapeHtml(t.replace(/^\d+\.\s*/, ''))}</span>
+          </div>
+        `).join('');
+      } else {
+        tracksEl.innerHTML = '<p class="text-xs text-stone-400">등록된 수록곡이 없습니다. 수정 창에서 [정보·수록곡 자동 찾기]를 눌러보세요.</p>';
+      }
 
-      const modal = document.getElementById('detailModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
+      document.getElementById('detailModal').classList.remove('hidden');
     }
 
-    function closeDetailModal() {
-      const modal = document.getElementById('detailModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function openEditFromDetail() {
+      closeModal('detailModal');
+      openEditModal(activeSlotIndex);
     }
 
-    function swapSlotPositions(idxA, idxB) {
-      if (idxA < 0 || idxB < 0 || idxA >= slots.length || idxB >= slots.length) return;
-      const temp = slots[idxA];
-      slots[idxA] = slots[idxB];
-      slots[idxB] = temp;
+    function openEditModal(index) {
+      activeSlotIndex = index;
+      const item = slots[index];
+      document.getElementById('searchResultsBox').classList.add('hidden');
+      document.getElementById('searchResultsBox').innerHTML = '';
 
-      const rankA = spotifyState.rankings[idxA];
-      const rankB = spotifyState.rankings[idxB];
-      if (rankB) spotifyState.rankings[idxA] = rankB; else delete spotifyState.rankings[idxA];
-      if (rankA) spotifyState.rankings[idxB] = rankA; else delete spotifyState.rankings[idxB];
+      if (spotifyToken) {
+        document.getElementById('modalSpotifyPickBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('modalSpotifyPickBtn').classList.add('hidden');
+      }
 
-      saveSlots();
-      saveSpotifyState();
-      renderBookshelf();
-      openDetailModal(idxB);
-      showToast(`슬롯 #${idxB + 1} 위치로 이동했습니다.`);
+      if (item) {
+        document.getElementById('editModalHeading').textContent = '앨범 정보 수정';
+        tempCoverDataUrl = item.cover || '';
+        tempSpotifyAlbumId = item.spotifyId || null;
+        document.getElementById('editTitleInput').value = item.title || '';
+        document.getElementById('editArtistInput').value = item.artist || '';
+        document.getElementById('editYearInput').value = item.year || '';
+        document.getElementById('editTracksInput').value = (item.tracks || []).join('\n');
+        document.getElementById('editMemoInput').value = item.memo || '';
+      } else {
+        document.getElementById('editModalHeading').textContent = '새 앨범 꽂기';
+        tempCoverDataUrl = '';
+        tempSpotifyAlbumId = null;
+        document.getElementById('editTitleInput').value = '';
+        document.getElementById('editArtistInput').value = '';
+        document.getElementById('editYearInput').value = '';
+        document.getElementById('editTracksInput').value = '';
+        document.getElementById('editMemoInput').value = '';
+      }
+
+      updateEditCoverPreview();
+      document.getElementById('editModal').classList.remove('hidden');
     }
 
-    // =========================================================================
-    // 9. Spotify OAuth PKCE 연동 & 내 책장 앨범 청취 순위 집계
-    // =========================================================================
-    function updateSpotifyHeaderUI() {
-      const btnLabel = document.getElementById('spotifyBtnLabel');
-      const dot = document.getElementById('spotifyConnectedDot');
-      const sortControls = document.getElementById('spotifySortControls');
-      const sortOrderLabel = document.getElementById('sortOrderLabel');
-      const statusText = document.getElementById('spotifyStatusText');
-      const disconnectBtn = document.getElementById('disconnectSpotifyBtn');
+    function updateEditCoverPreview() {
+      const img = document.getElementById('editCoverPreview');
+      const placeholder = document.getElementById('editCoverPlaceholder');
+      if (tempCoverDataUrl) {
+        img.src = tempCoverDataUrl;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+    }
 
-      const timeLabels = {
-        short_term: '최근 4주',
-        medium_term: '최근 6개월',
-        long_term: '전체 누적'
+    async function handleSingleCoverChange(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      tempCoverDataUrl = await cropImageToSquareDataUrl(file);
+      updateEditCoverPreview();
+
+      if (!document.getElementById('editTitleInput').value.trim()) {
+        const meta = parseFilenameMetadata(file.name);
+        if (meta.title) document.getElementById('editTitleInput').value = meta.title;
+        if (meta.artist) document.getElementById('editArtistInput').value = meta.artist;
+        if (meta.year) document.getElementById('editYearInput').value = meta.year;
+      }
+      event.target.value = '';
+    }
+
+    function saveSlotEdit() {
+      if (!tempCoverDataUrl) {
+        showToast('먼저 1:1 앨범 커버 사진을 선택해 주세요.');
+        return;
+      }
+
+      const title = document.getElementById('editTitleInput').value.trim() || '제목 없음';
+      const artist = document.getElementById('editArtistInput').value.trim();
+      const year = document.getElementById('editYearInput').value.trim();
+      const tracks = document.getElementById('editTracksInput').value
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
+      const memo = document.getElementById('editMemoInput').value.trim();
+
+      const existing = slots[activeSlotIndex];
+      slots[activeSlotIndex] = {
+        cover: tempCoverDataUrl,
+        title,
+        artist,
+        year,
+        tracks,
+        memo,
+        rank: existing ? existing.rank : null,
+        playScore: existing ? existing.playScore : null,
+        spotifyId: tempSpotifyAlbumId
       };
 
-      if (spotifyState.connected) {
-        btnLabel.textContent = 'Spotify 연동됨';
-        dot.classList.remove('hidden');
-        sortControls.classList.remove('hidden');
-        sortControls.classList.add('flex');
-        sortOrderLabel.textContent = spotifyState.sortByRank ? '청취 순위순 정렬 중' : '책장 배치순';
-
-        const modeLabel = spotifyState.mode === 'oauth'
-          ? `실제 Spotify 계정 (${spotifyState.userName || '연결됨'})`
-          : '책장 앨범 청취 순위 활성화';
-        statusText.textContent = `${modeLabel} · 기준: ${timeLabels[spotifyState.timeRange] || '최근 6개월'}`;
-        disconnectBtn.classList.remove('hidden');
-      } else {
-        btnLabel.textContent = 'Spotify 연동';
-        dot.classList.add('hidden');
-        sortControls.classList.add('hidden');
-        sortControls.classList.remove('flex');
-        statusText.textContent = '연결되지 않음';
-        disconnectBtn.classList.add('hidden');
-      }
-
-      document.querySelectorAll('.time-range-btn').forEach(btn => {
-        const isSelected = btn.dataset.timerange === spotifyState.timeRange;
-        btn.className = isSelected
-          ? 'time-range-btn px-3 py-2 rounded-xl text-xs font-semibold border-2 border-[#1DB954] bg-emerald-50 text-emerald-900 transition cursor-pointer'
-          : 'time-range-btn px-3 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-stone-700 hover:border-[#1DB954] transition cursor-pointer';
-      });
+      saveSlotsToStorage();
+      closeModal('editModal');
+      if (spotifyToken) syncSpotifyData(true);
+      else renderShelf();
+      showToast('책장에 앨범을 꽂았습니다!');
     }
 
-    function generateSimulatedRankingsForFilledSlots(timeRange) {
-      const filledEntries = slots
-        .map((album, slotIndex) => ({ album, slotIndex }))
-        .filter(item => item.album !== null);
-
-      if (filledEntries.length === 0) {
-        showToast('먼저 책장 빈 칸에 앨범을 1개 이상 넣어주세요!');
-        return false;
-      }
-
-      const multiplier = timeRange === 'short_term' ? 1 : timeRange === 'medium_term' ? 3.2 : 7.5;
-      const seed = timeRange === 'short_term' ? 11 : timeRange === 'medium_term' ? 23 : 37;
-
-      const scored = filledEntries.map(({ album, slotIndex }, idx) => {
-        const base = ((idx * 29 + seed * 7) % 40) + 15;
-        const playCount = Math.max(5, Math.round(base * multiplier));
-        const tracks = Array.isArray(album.tracks) && album.tracks.length > 0 ? album.tracks : [album.title];
-        const topTrack = tracks[idx % tracks.length].replace(/^\d+\.\s*/, '');
-        return { slotIndex, playCount, topTrack };
-      });
-
-      scored.sort((a, b) => b.playCount - a.playCount);
-      const rankMap = {};
-      scored.forEach((item, idx) => {
-        rankMap[item.slotIndex] = {
-          rank: idx + 1,
-          playCount: item.playCount,
-          topTrack: item.topTrack
-        };
-      });
-
-      spotifyState.connected = true;
-      spotifyState.mode = 'demo';
-      spotifyState.rankings = rankMap;
-      saveSpotifyState();
-      updateSpotifyHeaderUI();
-      renderBookshelf();
-      return true;
+    function clearCurrentSlot() {
+      if (activeSlotIndex === null) return;
+      slots[activeSlotIndex] = null;
+      saveSlotsToStorage();
+      closeModal('detailModal');
+      renderShelf();
+      showToast('해당 칸을 비웠습니다.');
     }
 
-    async function startRealSpotifyOAuth(clientId) {
-      const redirectUri = window.location.origin + window.location.pathname;
+    // ==========================================
+    // iTunes 공개 API 기반 앨범 정보·수록곡 자동 검색
+    // ==========================================
+    async function autoFetchMetadata() {
+      const title = document.getElementById('editTitleInput').value.trim();
+      const artist = document.getElementById('editArtistInput').value.trim();
+      const query = `${artist} ${title}`.trim();
+
+      if (!query) {
+        showToast('검색할 앨범 제목이나 아티스트 이름을 먼저 적어주세요.');
+        return;
+      }
+
+      const btn = document.getElementById('autoFetchBtn');
+      btn.textContent = '검색 중...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=album&limit=6&country=kr`);
+        const data = await res.json();
+        const box = document.getElementById('searchResultsBox');
+
+        if (!data.results || data.results.length === 0) {
+          showToast('일치하는 앨범을 찾지 못했습니다.');
+          return;
+        }
+
+        box.innerHTML = data.results.map(alb => `
+          <button type="button" onclick="selectItunesAlbum(${alb.collectionId})" class="w-full p-2.5 flex items-center gap-3 hover:bg-amber-900/40 text-left transition">
+            <img src="${alb.artworkUrl100}" class="w-10 h-10 rounded object-cover shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-white truncate">${escapeHtml(alb.collectionName)}</p>
+              <p class="text-[11px] text-amber-300/80 truncate">${escapeHtml(alb.artistName)} · ${(alb.releaseDate || '').slice(0, 4)}</p>
+            </div>
+            <span class="text-[11px] text-amber-400 shrink-0">선택 →</span>
+          </button>
+        `).join('');
+        box.classList.remove('hidden');
+      } catch (e) {
+        showToast('검색 중 오류가 발생했습니다.');
+      } finally {
+        btn.textContent = '🔍 정보·수록곡 자동 찾기';
+        btn.disabled = false;
+      }
+    }
+
+    async function selectItunesAlbum(collectionId) {
+      try {
+        const res = await fetch(`https://itunes.apple.com/lookup?id=${collectionId}&entity=song`);
+        const data = await res.json();
+        if (!data.results || data.results.length === 0) return;
+
+        const albumInfo = data.results[0];
+        const tracks = data.results
+          .filter(item => item.wrapperType === 'track')
+          .map((t, idx) => `${idx + 1}. ${t.trackName}`);
+
+        document.getElementById('editTitleInput').value = albumInfo.collectionName || '';
+        document.getElementById('editArtistInput').value = albumInfo.artistName || '';
+        document.getElementById('editYearInput').value = (albumInfo.releaseDate || '').slice(0, 4);
+        document.getElementById('editTracksInput').value = tracks.join('\n');
+
+        if (!tempCoverDataUrl && albumInfo.artworkUrl100) {
+          tempCoverDataUrl = albumInfo.artworkUrl100.replace('100x100bb', '600x600bb');
+          updateEditCoverPreview();
+        }
+
+        document.getElementById('searchResultsBox').classList.add('hidden');
+        showToast(`수록곡 ${tracks.length}곡이 자동으로 입력되었습니다!`);
+      } catch (e) {
+        showToast('트랙리스트를 불러오지 못했습니다.');
+      }
+    }
+
+    // ==========================================
+    // Spotify PKCE 원클릭 OAuth 로그인 & 청취 순위 집계
+    // ==========================================
+    function getRedirectUri() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    async function handleSpotifyButtonClick() {
+      if (spotifyToken) {
+        await syncSpotifyData();
+        return;
+      }
+      await startSpotifyLogin();
+    }
+
+    async function startSpotifyLogin() {
       const verifier = generateRandomString(64);
       const challenge = await generateCodeChallenge(verifier);
-
       sessionStorage.setItem('spotify_pkce_verifier', verifier);
-      sessionStorage.setItem('spotify_client_id', clientId);
-      sessionStorage.setItem('spotify_time_range', spotifyState.timeRange);
 
-      const scope = 'user-top-read user-library-read user-read-recently-played';
-      const authUrl = new URL('https://accounts.spotify.com/authorize');
-      authUrl.searchParams.set('client_id', clientId);
-      authUrl.searchParams.set('response_type', 'code');
-      authUrl.searchParams.set('redirect_uri', redirectUri);
-      authUrl.searchParams.set('scope', scope);
-      authUrl.searchParams.set('code_challenge_method', 'S256');
-      authUrl.searchParams.set('code_challenge', challenge);
+      const params = new URLSearchParams({
+        client_id: SPOTIFY_CLIENT_ID,
+        response_type: 'code',
+        redirect_uri: getRedirectUri(),
+        code_challenge_method: 'S256',
+        code_challenge: challenge,
+        scope: 'user-top-read user-library-read user-read-recently-played'
+      });
 
-      window.location.href = authUrl.toString();
+      window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
     }
 
-    async function handleSpotifyOAuthCallback() {
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get('code');
+    async function handleSpotifyRedirectCallback() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const code = urlParams.get('code');
+      const error = urlParams.get('error');
+
+      if (error) {
+        showToast('Spotify 로그인이 취소되었거나 실패했습니다.');
+        window.history.replaceState({}, document.title, getRedirectUri());
+        return;
+      }
+
       if (!code) return;
 
       const verifier = sessionStorage.getItem('spotify_pkce_verifier');
-      const clientId = sessionStorage.getItem('spotify_client_id') || spotifyState.clientId;
-      const timeRange = sessionStorage.getItem('spotify_time_range') || spotifyState.timeRange;
-      const redirectUri = window.location.origin + window.location.pathname;
-
-      if (!verifier || !clientId) return;
-      window.history.replaceState({}, document.title, redirectUri);
+      if (!verifier) return;
 
       try {
-        showToast('Spotify 계정에서 내 청취 기록을 불러오는 중...');
-        const tokenRes = await fetch('https://accounts.spotify.com/api/token', {
+        const res = await fetch('https://accounts.spotify.com/api/token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams({
-            client_id: clientId,
+            client_id: SPOTIFY_CLIENT_ID,
             grant_type: 'authorization_code',
             code,
-            redirect_uri: redirectUri,
+            redirect_uri: getRedirectUri(),
             code_verifier: verifier
           })
         });
 
-        const tokenData = await tokenRes.json();
-        if (!tokenData.access_token) throw new Error('토큰 발급 실패');
+        const data = await res.json();
+        if (data.access_token) {
+          spotifyToken = data.access_token;
+          const expiresAt = Date.now() + (data.expires_in - 60) * 1000;
+          localStorage.setItem(SPOTIFY_TOKEN_KEY, JSON.stringify({ token: spotifyToken, expiresAt }));
+          sessionStorage.removeItem('spotify_pkce_verifier');
+          window.history.replaceState({}, document.title, getRedirectUri());
+          showToast('Spotify 계정 연동이 완료되었습니다!');
+        }
+      } catch (e) {
+        console.error(e);
+        showToast('Spotify 토큰 발급 중 오류가 발생했습니다.');
+      }
+    }
 
-        const headers = { Authorization: `Bearer ${tokenData.access_token}` };
-        const [profileRes, topTracksRes, savedAlbumsRes] = await Promise.all([
-          fetch('https://api.spotify.com/v1/me', { headers }),
-          fetch(`https://api.spotify.com/v1/me/top/tracks?time_range=${timeRange}&limit=50`, { headers }),
-          fetch(`https://api.spotify.com/v1/me/albums?limit=30`, { headers })
+    function restoreSpotifySession() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SPOTIFY_TOKEN_KEY));
+        if (saved && saved.token && saved.expiresAt > Date.now()) {
+          spotifyToken = saved.token;
+          updateSpotifyUiConnected();
+          syncSpotifyData(true);
+        }
+      } catch (e) {}
+    }
+
+    function updateSpotifyUiConnected() {
+      document.getElementById('spotifyBtnText').textContent = 'Spotify 연동됨';
+      document.getElementById('spotifyStatusBar').classList.remove('hidden');
+    }
+
+    function disconnectSpotify() {
+      spotifyToken = null;
+      localStorage.removeItem(SPOTIFY_TOKEN_KEY);
+      slots.forEach(s => {
+        if (s) {
+          s.rank = null;
+          s.playScore = null;
+        }
+      });
+      saveSlotsToStorage();
+      document.getElementById('spotifyBtnText').textContent = 'Spotify 로그인';
+      document.getElementById('spotifyStatusBar').classList.add('hidden');
+      sortByRank = false;
+      document.getElementById('sortIcon').textContent = '📚';
+      document.getElementById('sortLabel').textContent = '책장 순서대로';
+      renderShelf();
+      showToast('Spotify 연동이 해제되었습니다.');
+    }
+
+    async function syncSpotifyData(silent = false) {
+      if (!spotifyToken) return;
+      updateSpotifyUiConnected();
+
+      try {
+        // 1. 프로필 이름 확인
+        const meRes = await fetch('https://api.spotify.com/v1/me', {
+          headers: { Authorization: `Bearer ${spotifyToken}` }
+        });
+        if (meRes.status === 401) {
+          disconnectSpotify();
+          showToast('Spotify 로그인 세션이 만료되었습니다. 다시 로그인해 주세요.');
+          return;
+        }
+        const me = await meRes.json();
+        document.getElementById('spotifyProfileText').textContent = `${me.display_name || '내 계정'}님의 Spotify 청취 데이터와 동기화됨`;
+
+        // 2. 자주 듣는 트랙(단기 + 중기) & 최근 재생 트랙으로 앨범별 청취 점수 산출
+        const [topShortRes, topMediumRes, recentRes] = await Promise.all([
+          fetch('https://api.spotify.com/v1/me/top/tracks?time_range=short_term&limit=50', { headers: { Authorization: `Bearer ${spotifyToken}` } }),
+          fetch('https://api.spotify.com/v1/me/top/tracks?time_range=medium_term&limit=50', { headers: { Authorization: `Bearer ${spotifyToken}` } }),
+          fetch('https://api.spotify.com/v1/me/player/recently-played?limit=50', { headers: { Authorization: `Bearer ${spotifyToken}` } })
         ]);
 
-        const profile = await profileRes.json();
-        const topTracksData = await topTracksRes.json();
-        const savedAlbumsData = await savedAlbumsRes.json();
-        const items = topTracksData.items || [];
+        const topShort = topShortRes.ok ? (await topShortRes.json()).items || [] : [];
+        const topMedium = topMediumRes.ok ? (await topMediumRes.json()).items || [] : [];
+        const recent = recentRes.ok ? (await recentRes.json()).items || [] : [];
 
-        const albumTally = new Map();
-        items.forEach((track, idx) => {
-          const alb = track.album;
-          if (!alb) return;
-          const weight = Math.max(5, (50 - idx) * 3);
-          const existing = albumTally.get(alb.id) || {
-            spotifyAlbum: alb,
-            score: 0,
-            topTrack: track.name,
-            tracks: []
+        const albumScores = new Map();
+
+        const addScore = (album, points) => {
+          if (!album || !album.id) return;
+          const key = album.id;
+          const prev = albumScores.get(key) || {
+            id: album.id,
+            name: album.name,
+            artist: (album.artists || []).map(a => a.name).join(', '),
+            score: 0
           };
-          existing.score += weight;
-          if (!existing.tracks.includes(track.name)) {
-            existing.tracks.push(track.name);
+          prev.score += points;
+          albumScores.set(key, prev);
+        };
+
+        topShort.forEach((track, idx) => addScore(track.album, Math.max(10, 60 - idx)));
+        topMedium.forEach((track, idx) => addScore(track.album, Math.max(5, 45 - idx)));
+        recent.forEach((item) => addScore(item.track?.album, 8));
+
+        // 3. 책장에 꽂힌 앨범들과 매칭하여 순위 부여
+        const rankedShelfAlbums = [];
+        slots.forEach((slot, slotIdx) => {
+          if (!slot) return;
+          slot.rank = null;
+          slot.playScore = 0;
+
+          let matched = null;
+          if (slot.spotifyId && albumScores.has(slot.spotifyId)) {
+            matched = albumScores.get(slot.spotifyId);
+          } else {
+            const normTitle = normalizeText(slot.title);
+            const normArtist = normalizeText(slot.artist);
+            for (const cand of albumScores.values()) {
+              const candTitle = normalizeText(cand.name);
+              const candArtist = normalizeText(cand.artist);
+              if (normTitle && (candTitle.includes(normTitle) || normTitle.includes(candTitle))) {
+                if (!normArtist || candArtist.includes(normArtist) || normArtist.includes(candArtist)) {
+                  matched = cand;
+                  slot.spotifyId = cand.id;
+                  break;
+                }
+              }
+            }
           }
-          albumTally.set(alb.id, existing);
-        });
 
-        // 저장된 앨범 목록도 라이브러리에 병합
-        (savedAlbumsData.items || []).forEach(({ album: alb }) => {
-          if (!alb || albumTally.has(alb.id)) return;
-          const trackList = (alb.tracks?.items || []).map(t => t.name);
-          albumTally.set(alb.id, {
-            spotifyAlbum: alb,
-            score: 1,
-            topTrack: trackList[0] || alb.name,
-            tracks: trackList
-          });
-        });
-
-        const sortedLibrary = Array.from(albumTally.values()).sort((a, b) => b.score - a.score);
-        spotifyState.fetchedLibraryAlbums = sortedLibrary.map((entry, idx) => ({
-          rank: idx + 1,
-          score: entry.score,
-          topTrack: entry.topTrack,
-          title: entry.spotifyAlbum.name,
-          artist: (entry.spotifyAlbum.artists || []).map(a => a.name).join(', '),
-          year: (entry.spotifyAlbum.release_date || '').slice(0, 4),
-          cover: (entry.spotifyAlbum.images && entry.spotifyAlbum.images[0]?.url) || '',
-          tracks: entry.tracks.map((t, i) => `${i + 1}. ${t}`)
-        }));
-
-        const rankMap = {};
-        slots.forEach((slotAlbum, slotIndex) => {
-          if (!slotAlbum) return;
-          const found = spotifyState.fetchedLibraryAlbums.find(
-            sp => sp.title.toLowerCase() === slotAlbum.title.toLowerCase() ||
-                  (sp.title.toLowerCase().includes(slotAlbum.title.toLowerCase()) &&
-                   sp.artist.toLowerCase().includes(slotAlbum.artist.toLowerCase()))
-          );
-          if (found) {
-            rankMap[slotIndex] = {
-              rank: found.rank,
-              playCount: found.score,
-              topTrack: found.topTrack
-            };
+          if (matched && matched.score > 0) {
+            slot.playScore = matched.score;
+            rankedShelfAlbums.push({ slotIdx, score: matched.score });
           }
         });
 
-        spotifyState.connected = true;
-        spotifyState.mode = 'oauth';
-        spotifyState.userName = profile.display_name || profile.id || 'Spotify 사용자';
-        spotifyState.clientId = clientId;
-        spotifyState.timeRange = timeRange;
-        spotifyState.rankings = rankMap;
+        rankedShelfAlbums.sort((a, b) => b.score - a.score);
+        rankedShelfAlbums.forEach((entry, rankIdx) => {
+          slots[entry.slotIdx].rank = rankIdx + 1;
+        });
 
-        saveSpotifyState();
-        updateSpotifyHeaderUI();
-        renderBookshelf();
-        showToast(`${spotifyState.userName}님의 Spotify 연동 완료! 빈 칸을 눌러 내 Spotify 앨범을 바로 가져올 수 있습니다.`);
-      } catch (err) {
-        console.error(err);
-        showToast('Spotify 연동 중 오류가 발생했습니다. Client ID와 Redirect URI를 확인해 주세요.');
+        saveSlotsToStorage();
+        renderShelf();
+        if (!silent) {
+          showToast(`청취 순위 업데이트 완료! 책장 앨범 ${rankedShelfAlbums.length}개의 순위가 반영되었습니다.`);
+        }
+      } catch (e) {
+        console.error(e);
+        if (!silent) showToast('Spotify 데이터를 불러오는 중 문제가 발생했습니다.');
       }
     }
 
-    function generateRandomString(length) {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-      let result = '';
-      const values = crypto.getRandomValues(new Uint8Array(length));
-      for (let i = 0; i < length; i++) result += chars[values[i] % chars.length];
-      return result;
+    // 내 Spotify 저장 앨범 불러오기 모달
+    async function openSpotifyImportModal(singleSlot = false) {
+      if (!spotifyToken) return;
+      fillSingleSlotMode = singleSlot;
+      document.getElementById('spotifyImportModal').classList.remove('hidden');
+      const listEl = document.getElementById('spotifyAlbumList');
+      listEl.innerHTML = '<div class="col-span-full text-center py-8 text-stone-400 text-sm">내 Spotify 앨범 목록을 불러오는 중...</div>';
+
+      try {
+        const res = await fetch('https://api.spotify.com/v1/me/albums?limit=40', {
+          headers: { Authorization: `Bearer ${spotifyToken}` }
+        });
+        const data = await res.json();
+        spotifyUserAlbums = (data.items || []).map(i => i.album);
+
+        if (spotifyUserAlbums.length === 0) {
+          listEl.innerHTML = '<div class="col-span-full text-center py-8 text-stone-400 text-sm">Spotify 라이브러리에 저장된 앨범이 없습니다.</div>';
+          return;
+        }
+
+        listEl.innerHTML = spotifyUserAlbums.map((alb, idx) => `
+          <button type="button" onclick="importSpotifyAlbum(${idx})" class="p-2.5 rounded-xl bg-black/40 hover:bg-stone-800 border border-white/10 text-left transition flex flex-col gap-2">
+            <img src="${alb.images?.[0]?.url || ''}" class="w-full aspect-square object-cover rounded-lg" />
+            <div class="min-w-0 w-full">
+              <p class="text-xs font-bold text-white truncate">${escapeHtml(alb.name)}</p>
+              <p class="text-[11px] text-stone-400 truncate">${escapeHtml((alb.artists || []).map(a => a.name).join(', '))}</p>
+            </div>
+          </button>
+        `).join('');
+      } catch (e) {
+        listEl.innerHTML = '<div class="col-span-full text-center py-8 text-red-300 text-sm">목록을 불러오지 못했습니다.</div>';
+      }
     }
 
-    async function generateCodeChallenge(verifier) {
-      const data = new TextEncoder().encode(verifier);
-      const digest = await crypto.subtle.digest('SHA-256', data);
-      return btoa(String.fromCharCode(...new Uint8Array(digest)))
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
-    }
+    async function importSpotifyAlbum(albumIdx) {
+      const alb = spotifyUserAlbums[albumIdx];
+      if (!alb) return;
 
-    function openLeaderboardModal() {
-      const listEl = document.getElementById('leaderboardList');
-      const timeLabels = {
-        short_term: '최근 4주 스트리밍 집계',
-        medium_term: '최근 6개월 스트리밍 집계',
-        long_term: '전체 누적 스트리밍 집계'
-      };
-      document.getElementById('leaderboardSubtitle').textContent = `기준: ${timeLabels[spotifyState.timeRange] || '최근 6개월'}`;
+      const tracks = (alb.tracks?.items || []).map((t, i) => `${i + 1}. ${t.name}`);
+      const coverUrl = alb.images?.[0]?.url || '';
+      const artistName = (alb.artists || []).map(a => a.name).join(', ');
+      const releaseYear = (alb.release_date || '').slice(0, 4);
 
-      const rankedItems = slots
-        .map((album, slotIndex) => ({ album, slotIndex, info: spotifyState.rankings[slotIndex] }))
-        .filter(item => item.album && item.info)
-        .sort((a, b) => a.info.rank - b.info.rank)
-        .slice(0, 10);
-
-      listEl.innerHTML = '';
-      if (rankedItems.length === 0) {
-        listEl.innerHTML = `<p class="text-sm text-stone-500 text-center py-8">집계된 청취 순위 데이터가 없습니다. 책장에 앨범을 채운 뒤 다시 시도해 주세요.</p>`;
+      if (fillSingleSlotMode && activeSlotIndex !== null) {
+        tempCoverDataUrl = coverUrl;
+        tempSpotifyAlbumId = alb.id;
+        document.getElementById('editTitleInput').value = alb.name;
+        document.getElementById('editArtistInput').value = artistName;
+        document.getElementById('editYearInput').value = releaseYear;
+        document.getElementById('editTracksInput').value = tracks.join('\n');
+        updateEditCoverPreview();
+        closeModal('spotifyImportModal');
+        showToast('선택한 Spotify 앨범 정보가 입력되었습니다.');
       } else {
-        rankedItems.forEach(({ album, slotIndex, info }) => {
-          const row = document.createElement('button');
-          row.type = 'button';
-          row.className = 'w-full p-3 rounded-2xl bg-white hover:bg-amber-50/90 border border-stone-200/80 flex items-center gap-3.5 text-left transition cursor-pointer shadow-2xs';
-          row.onclick = () => {
-            document.getElementById('leaderboardModal').classList.add('hidden');
-            document.getElementById('leaderboardModal').classList.remove('flex');
-            openDetailModal(slotIndex);
-          };
-
-          const rankBadgeClass = info.rank === 1
-            ? 'bg-amber-400 text-stone-950 font-black'
-            : info.rank === 2
-            ? 'bg-slate-300 text-stone-900 font-extrabold'
-            : info.rank === 3
-            ? 'bg-amber-700 text-white font-extrabold'
-            : 'bg-stone-100 text-stone-700 font-bold';
-
-          row.innerHTML = `
-            <div class="w-8 h-8 rounded-xl ${rankBadgeClass} flex items-center justify-center text-xs shrink-0">
-              ${info.rank}
-            </div>
-            <img src="${album.cover}" alt="${escapeHtml(album.title)}" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-stone-200" />
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-bold text-stone-900 truncate">${escapeHtml(album.title)}</p>
-              <p class="text-xs text-stone-500 truncate">${escapeHtml(album.artist)} · 최애곡: <span class="text-amber-800 font-medium">${escapeHtml(info.topTrack)}</span></p>
-            </div>
-            <div class="text-right shrink-0">
-              <span class="inline-block px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
-                ${info.playCount}회
-              </span>
-            </div>
-          `;
-          listEl.appendChild(row);
-        });
+        let emptyIdx = slots.findIndex(s => !s);
+        if (emptyIdx === -1) {
+          slots.push(...Array.from({ length: SLOTS_PER_PAGE }, () => null));
+          emptyIdx = slots.findIndex(s => !s);
+        }
+        slots[emptyIdx] = {
+          cover: coverUrl,
+          title: alb.name,
+          artist: artistName,
+          year: releaseYear,
+          tracks,
+          memo: '',
+          rank: null,
+          spotifyId: alb.id
+        };
+        saveSlotsToStorage();
+        closeModal('spotifyImportModal');
+        await syncSpotifyData(true);
+        showToast(`'${alb.name}' 앨범이 책장에 추가되었습니다!`);
       }
-
-      const modal = document.getElementById('leaderboardModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
     }
 
-    // =========================================================================
-    // 10. 유틸리티 & 이벤트 바인딩
-    // =========================================================================
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str || '';
-      return div.innerHTML;
+    // ==========================================
+    // 유틸리티 함수
+    // ==========================================
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
     }
 
-    let toastTimer = null;
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
     function showToast(msg) {
-      const banner = document.getElementById('toastBanner');
-      document.getElementById('toastMessage').textContent = msg;
-      banner.classList.remove('opacity-0', 'translate-y-3');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.add('opacity-0', 'translate-y-3');
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
       }, 3200);
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      loadState();
-      await handleSpotifyOAuthCallback();
-      updateSpotifyHeaderUI();
-      renderBookshelf();
-      initShelfInteractions();
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-      // 검색 입력
-      document.getElementById('searchInput').addEventListener('input', () => {
-        currentPage = 0;
-        renderBookshelf();
-      });
+    function normalizeText(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+    }
 
-      // 여러 장 한꺼번에 올리기
-      const bulkFileInput = document.getElementById('bulkFileInput');
-      document.getElementById('bulkUploadTriggerBtn').addEventListener('click', () => {
-        bulkFileInput.click();
-      });
-      bulkFileInput.addEventListener('change', async (e) => {
-        if (e.target.files && e.target.files.length > 0) {
-          await handleBulkImageUpload(e.target.files);
-          bulkFileInput.value = '';
-        }
-      });
+    function generateRandomString(length) {
+      const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const values = crypto.getRandomValues(new Uint8Array(length));
+      return values.reduce((acc, x) => acc + possible[x % possible.length], '');
+    }
 
-      // JSON 백업 내보내기 / 복원하기
-      document.getElementById('exportBackupBtn').addEventListener('click', () => {
-        const backupData = {
-          exportedAt: new Date().toISOString(),
-          slots,
-          spotifyState
-        };
-        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `my-music-bookshelf-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('책장 데이터가 JSON 파일로 백업되었습니다.');
-      });
-
-      const importBackupInput = document.getElementById('importBackupInput');
-      document.getElementById('importBackupBtn').addEventListener('click', () => {
-        importBackupInput.click();
-      });
-      importBackupInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            if (Array.isArray(parsed.slots)) {
-              slots = parsed.slots;
-              if (parsed.spotifyState) spotifyState = { ...spotifyState, ...parsed.spotifyState };
-              saveSlots();
-              saveSpotifyState();
-              updateSpotifyHeaderUI();
-              renderBookshelf();
-              showToast('백업 파일에서 책장이 복원되었습니다!');
-            } else {
-              showToast('올바른 책장 백업 파일이 아닙니다.');
-            }
-          } catch (err) {
-            showToast('백업 파일을 읽는 중 오류가 발생했습니다.');
-          }
-        };
-        reader.readAsText(file);
-        importBackupInput.value = '';
-      });
-
-      // 선반 페이지 추가 (+15칸)
-      document.getElementById('addShelfPageBtn').addEventListener('click', () => {
-        slots.push(...createEmptySlots(15));
-        saveSlots();
-        renderBookshelf();
-        goToPage(totalPages - 1, true);
-        showToast('새 선반 페이지가 추가되었습니다.');
-      });
-
-      // 전체 비우기 모달
-      const confirmClearAllModal = document.getElementById('confirmClearAllModal');
-      document.getElementById('clearAllSlotsBtn').addEventListener('click', () => {
-        confirmClearAllModal.classList.remove('hidden');
-        confirmClearAllModal.classList.add('flex');
-        lucide.createIcons();
-      });
-      document.getElementById('cancelClearAllBtn').addEventListener('click', () => {
-        confirmClearAllModal.classList.add('hidden');
-        confirmClearAllModal.classList.remove('flex');
-      });
-      document.getElementById('confirmClearAllBtn').addEventListener('click', () => {
-        slots = createEmptySlots(INITIAL_SLOT_COUNT);
-        spotifyState.rankings = {};
-        currentPage = 0;
-        saveSlots();
-        saveSpotifyState();
-        renderBookshelf();
-        confirmClearAllModal.classList.add('hidden');
-        confirmClearAllModal.classList.remove('flex');
-        showToast('책장이 빈 칸 상태로 초기화되었습니다.');
-      });
-
-      // 페이지 이동 버튼 및 키보드 화살표
-      document.getElementById('prevPageBtn').addEventListener('click', () => goToPage(currentPage - 1, true));
-      document.getElementById('nextPageBtn').addEventListener('click', () => goToPage(currentPage + 1, true));
-      document.getElementById('mobilePrevBtn').addEventListener('click', () => goToPage(currentPage - 1, true));
-      document.getElementById('mobileNextBtn').addEventListener('click', () => goToPage(currentPage + 1, true));
-
-      document.addEventListener('keydown', (e) => {
-        const isTyping = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
-        if (!isTyping) {
-          if (e.key === 'ArrowLeft') goToPage(currentPage - 1, true);
-          if (e.key === 'ArrowRight') goToPage(currentPage + 1, true);
-        }
-        if (e.key === 'Escape') {
-          closeDetailModal();
-          closeFormModal();
-          document.getElementById('spotifyModal').classList.add('hidden');
-          document.getElementById('spotifyModal').classList.remove('flex');
-          document.getElementById('leaderboardModal').classList.add('hidden');
-          document.getElementById('leaderboardModal').classList.remove('flex');
-          document.getElementById('spotifyLibraryModal').classList.add('hidden');
-          document.getElementById('spotifyLibraryModal').classList.remove('flex');
-          confirmClearAllModal.classList.add('hidden');
-          confirmClearAllModal.classList.remove('flex');
-        }
-      });
-
-      let resizeTimeout;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeTimeout);
-        resizeTimeout = setTimeout(renderBookshelf, 150);
-      });
-
-      // 폼 모달: 파일 업로드 시 1:1 크롭 + 파일명 자동 인식
-      const coverDropzone = document.getElementById('coverDropzone');
-      const coverFileInput = document.getElementById('coverFileInput');
-      coverDropzone.addEventListener('click', () => coverFileInput.click());
-
-      coverFileInput.addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          const squareUrl = await processImageToSquareDataUrl(file);
-          pendingCoverDataUrl = squareUrl;
-          document.getElementById('coverUrlInput').value = '';
-          setFormCoverPreview(squareUrl);
-
-          const parsed = parseMetadataFromFilename(file.name);
-          const titleEl = document.getElementById('titleInput');
-          const artistEl = document.getElementById('artistInput');
-          const yearEl = document.getElementById('yearInput');
-          const autoQueryEl = document.getElementById('autoSearchQueryInput');
-
-          if (!titleEl.value && parsed.title) titleEl.value = parsed.title;
-          if (!artistEl.value && parsed.artist) artistEl.value = parsed.artist;
-          if (!yearEl.value && parsed.year) yearEl.value = parsed.year;
-
-          const combinedQuery = `${parsed.artist} ${parsed.title}`.trim();
-          if (combinedQuery) {
-            autoQueryEl.value = combinedQuery;
-            showToast('파일명에서 제목을 인식했습니다. [정보·수록곡 자동 찾기]를 누르면 트랙리스트가 채워집니다!');
-          }
-        } catch (err) {
-          showToast('이미지를 처리하는 중 오류가 발생했습니다.');
-        }
-      });
-
-      // URL 직접 입력 시 미리보기 갱신
-      document.getElementById('coverUrlInput').addEventListener('input', (e) => {
-        const url = e.target.value.trim();
-        if (url.startsWith('http://') || url.startsWith('https://')) {
-          pendingCoverDataUrl = url;
-          setFormCoverPreview(url);
-        }
-      });
-
-      // 온라인 앨범·수록곡 자동 검색 버튼
-      document.getElementById('autoLookupBtn').addEventListener('click', () => {
-        const q = document.getElementById('autoSearchQueryInput').value.trim() ||
-                  `${document.getElementById('artistInput').value} ${document.getElementById('titleInput').value}`.trim();
-        searchAlbumMetadataOnline(q);
-      });
-
-      document.getElementById('autoSearchQueryInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          searchAlbumMetadataOnline(e.target.value);
-        }
-      });
-
-      // Spotify 내 앨범 피커 모달 열기 (폼 안에서)
-      document.getElementById('openSpotifyPickerInFormBtn').addEventListener('click', () => {
-        const listEl = document.getElementById('spotifyLibraryList');
-        listEl.innerHTML = '';
-        spotifyState.fetchedLibraryAlbums.forEach(item => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'w-full p-2.5 rounded-2xl bg-white hover:bg-emerald-50 border border-stone-200 flex items-center gap-3 text-left transition cursor-pointer';
-          btn.innerHTML = `
-            <img src="${item.cover}" alt="" class="w-12 h-12 rounded-lg object-cover shrink-0" />
-            <div class="flex-1 min-w-0">
-              <p class="text-xs font-bold text-stone-900 truncate">${escapeHtml(item.title)}</p>
-              <p class="text-[11px] text-stone-500 truncate">${escapeHtml(item.artist)} · 청취 #${item.rank}위</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg bg-[#1DB954] text-white text-[11px] font-bold shrink-0">선택</span>
-          `;
-          btn.onclick = () => {
-            document.getElementById('titleInput').value = item.title;
-            document.getElementById('artistInput').value = item.artist;
-            document.getElementById('yearInput').value = item.year;
-            document.getElementById('tracksInput').value = item.tracks.join('\n');
-            if (item.cover) {
-              pendingCoverDataUrl = item.cover;
-              setFormCoverPreview(item.cover);
-            }
-            document.getElementById('spotifyLibraryModal').classList.add('hidden');
-            document.getElementById('spotifyLibraryModal').classList.remove('flex');
-            showToast(`"${item.title}" 정보가 입력되었습니다!`);
-          };
-          listEl.appendChild(btn);
-        });
-
-        const modal = document.getElementById('spotifyLibraryModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      });
-
-      document.getElementById('closeSpotifyLibraryBtn').addEventListener('click', () => {
-        document.getElementById('spotifyLibraryModal').classList.add('hidden');
-        document.getElementById('spotifyLibraryModal').classList.remove('flex');
-      });
-
-      // 폼 저장 (슬롯에 앨범 꽂기)
-      document.getElementById('albumForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const idx = Number(document.getElementById('slotIndexInput').value);
-        const title = document.getElementById('titleInput').value.trim();
-        const artist = document.getElementById('artistInput').value.trim();
-        const year = document.getElementById('yearInput').value.trim();
-        const review = document.getElementById('reviewInput').value.trim();
-        const tracksRaw = document.getElementById('tracksInput').value.trim();
-        const tracks = tracksRaw
-          ? tracksRaw.split('\n').map(l => l.trim()).filter(Boolean)
-          : [];
-
-        const cover = pendingCoverDataUrl ||
-          `https://placehold.co/400x400/58351e/fdfbf7?text=${encodeURIComponent(title.slice(0, 12))}`;
-
-        slots[idx] = {
-          id: slots[idx]?.id || `alb-${Date.now()}-${idx}`,
-          title,
-          artist,
-          year,
-          cover,
-          review,
-          tracks
-        };
-
-        saveSlots();
-        if (spotifyState.connected && spotifyState.mode === 'demo') {
-          generateSimulatedRankingsForFilledSlots(spotifyState.timeRange);
-        } else {
-          renderBookshelf();
-        }
-        closeFormModal();
-        showToast(`${idx + 1}번 칸에 "${title}" 앨범이 꽂혔습니다.`);
-      });
-
-      document.getElementById('closeFormModalBtn').addEventListener('click', closeFormModal);
-      document.getElementById('cancelFormBtn').addEventListener('click', closeFormModal);
-
-      // 상세 모달 버튼 이벤트
-      document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
-      document.getElementById('moveLeftBtn').addEventListener('click', () => {
-        if (selectedSlotIndex !== null && selectedSlotIndex > 0) {
-          swapSlotPositions(selectedSlotIndex, selectedSlotIndex - 1);
-        }
-      });
-      document.getElementById('moveRightBtn').addEventListener('click', () => {
-        if (selectedSlotIndex !== null && selectedSlotIndex < slots.length - 1) {
-          swapSlotPositions(selectedSlotIndex, selectedSlotIndex + 1);
-        }
-      });
-      document.getElementById('editFromDetailBtn').addEventListener('click', () => {
-        const album = slots[selectedSlotIndex];
-        if (album) {
-          closeDetailModal();
-          openFormModal(selectedSlotIndex, album);
-        }
-      });
-
-      document.getElementById('clearSlotFromDetailBtn').addEventListener('click', () => {
-        if (selectedSlotIndex === null) return;
-        slots[selectedSlotIndex] = null;
-        delete spotifyState.rankings[selectedSlotIndex];
-        saveSlots();
-        saveSpotifyState();
-        renderBookshelf();
-        closeDetailModal();
-        showToast(`${selectedSlotIndex + 1}번 칸을 비웠습니다.`);
-      });
-
-      // Spotify 모달 이벤트
-      const spotifyModal = document.getElementById('spotifyModal');
-      document.getElementById('spotifyRedirectUriDisplay').value = window.location.origin + window.location.pathname;
-      if (spotifyState.clientId) {
-        document.getElementById('spotifyClientIdInput').value = spotifyState.clientId;
-      }
-
-      document.getElementById('openSpotifyModalBtn').addEventListener('click', () => {
-        updateSpotifyHeaderUI();
-        spotifyModal.classList.remove('hidden');
-        spotifyModal.classList.add('flex');
-        lucide.createIcons();
-      });
-
-      document.getElementById('closeSpotifyModalBtn').addEventListener('click', () => {
-        spotifyModal.classList.add('hidden');
-        spotifyModal.classList.remove('flex');
-      });
-
-      document.querySelectorAll('.time-range-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          spotifyState.timeRange = btn.dataset.timerange;
-          saveSpotifyState();
-          updateSpotifyHeaderUI();
-          if (spotifyState.connected && spotifyState.mode === 'demo') {
-            generateSimulatedRankingsForFilledSlots(spotifyState.timeRange);
-          }
-        });
-      });
-
-      document.getElementById('copyRedirectUriBtn').addEventListener('click', () => {
-        const input = document.getElementById('spotifyRedirectUriDisplay');
-        input.select();
-        document.execCommand('copy');
-        showToast('Redirect URI가 복사되었습니다.');
-      });
-
-      document.getElementById('connectRealSpotifyBtn').addEventListener('click', () => {
-        const clientId = document.getElementById('spotifyClientIdInput').value.trim();
-        if (!clientId) {
-          showToast('Spotify Developer Client ID를 먼저 입력해 주세요.');
-          return;
-        }
-        spotifyState.clientId = clientId;
-        saveSpotifyState();
-        startRealSpotifyOAuth(clientId);
-      });
-
-      document.getElementById('syncDemoSpotifyBtn').addEventListener('click', () => {
-        const ok = generateSimulatedRankingsForFilledSlots(spotifyState.timeRange);
-        if (ok) {
-          spotifyModal.classList.add('hidden');
-          spotifyModal.classList.remove('flex');
-          showToast('책장에 꽂힌 앨범들의 청취 순위가 산출되었습니다.');
-        }
-      });
-
-      document.getElementById('disconnectSpotifyBtn').addEventListener('click', () => {
-        spotifyState.connected = false;
-        spotifyState.mode = null;
-        spotifyState.sortByRank = false;
-        spotifyState.rankings = {};
-        saveSpotifyState();
-        updateSpotifyHeaderUI();
-        renderBookshelf();
-        showToast('Spotify 연동이 해제되었습니다.');
-      });
-
-      document.getElementById('toggleSortOrderBtn').addEventListener('click', () => {
-        spotifyState.sortByRank = !spotifyState.sortByRank;
-        saveSpotifyState();
-        updateSpotifyHeaderUI();
-        currentPage = 0;
-        renderBookshelf();
-      });
-
-      document.getElementById('openLeaderboardBtn').addEventListener('click', openLeaderboardModal);
-      document.getElementById('closeLeaderboardBtn').addEventListener('click', () => {
-        document.getElementById('leaderboardModal').classList.add('hidden');
-        document.getElementById('leaderboardModal').classList.remove('flex');
-      });
-
-      // 모달 외부 클릭 닫기
-      [
-        document.getElementById('detailModal'),
-        document.getElementById('formModal'),
-        spotifyModal,
-        document.getElementById('leaderboardModal'),
-        document.getElementById('spotifyLibraryModal'),
-        confirmClearAllModal
-      ].forEach(modal => {
-        modal.addEventListener('click', (e) => {
-          if (e.target === modal) {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-          }
-        });
-      });
-    });
+    async function generateCodeChallenge(codeVerifier) {
+      const data = new TextEncoder().encode(codeVerifier);
+      const digest = await window.crypto.subtle.digest('SHA-256', data);
+      return btoa(String.fromCharCode(...new Uint8Array(digest)))
+        .replace(/=/g, '')
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_');
+    }
   </script>
 </body>
 </html>
-```
